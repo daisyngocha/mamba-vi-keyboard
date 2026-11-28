@@ -383,18 +383,19 @@ if lat.empty:
 else:
     for dev, g in lat.groupby("device"):
         fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4))
+        ends1, ends2 = [], []
         for run, d in g.groupby("run"):
             d = d.sort_values("T")
             m = d.model.iloc[0]
             lab = f"{LABEL[m]} (train L = {vn(d.train_L.iloc[0])})"
-            ls = "-" if d.train_L.iloc[0] == g[g.model == m].train_L.min() else "--"
-            a1.plot(d["T"], d.total_ms, "o" + ls, color=COLOR[m], markersize=6, label=lab)
-            a2.plot(d["T"], d.state_mb, "o" + ls, color=COLOR[m], markersize=6, label=lab)
+            a1.plot(d["T"], d.total_ms, "o-", color=COLOR[m], markersize=6, label=f"{lab}: tổng")
+            a1.plot(d["T"], d.step_ms, "o--", color=COLOR[m], markersize=4, alpha=0.6, label=f"{lab}: chỉ step")
+            a2.plot(d["T"], d.state_mb, "o-", color=COLOR[m], markersize=6, label=lab)
             last = d.iloc[-1]
-            a1.annotate(f"{vn(last.total_ms, 1)} ms", (last["T"], last.total_ms), xytext=(6, 0), textcoords="offset points",
-                        va="center", fontsize=9, color="#333333")
-            a2.annotate(f"{vn(last.state_mb, 2)} MB", (last["T"], last.state_mb), xytext=(6, 0), textcoords="offset points",
-                        va="center", fontsize=9, color="#333333")
+            ends1.append((last["T"], last.total_ms, f"{vn(last.total_ms, 1)} ms"))
+            ends2.append((last["T"], last.state_mb, f"{vn(last.state_mb, 2)} MB"))
+        end_labels(a1, ends1, min_gap=a1.get_ylim()[1] * 0.06)
+        end_labels(a2, ends2, min_gap=a2.get_ylim()[1] * 0.06)
         for a in (a1, a2):
             a.set_xscale("log", base=2)
             ticks = sorted(g["T"].unique())
@@ -405,6 +406,8 @@ else:
             a.legend()
         a1.set_ylabel("ms / phím gõ (trung vị 50 phím)")
         a1.set_title("Độ trễ 1 phím: step + 3 gợi ý (thấp hơn là tốt hơn)", loc="left")
+        a1.set_ylim(0, g[["total_ms", "step_ms"]].max().max() * 1.55)
+        a1.legend(fontsize=8, loc="upper left", ncol=2)
         a2.set_ylabel("MB / chuỗi")
         a2.yaxis.set_major_formatter(COMMA)
         a2.set_title("Kích thước trạng thái (KV cache / SSM state)", loc="left")
