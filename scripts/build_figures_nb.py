@@ -268,7 +268,7 @@ print("Giờ GPU thực tế = train_time_s trong *_summary.json (trung bình c�
 
 cells.append(md("""## Bảng 3 — RQ1: BPC test, độ chính xác gợi ý (Top-k) và KSR
 
-Từ `logs/<run>_eval.json` (`evaluate/ksr.py`, fp16, T4). **BPC test**: toàn bộ `test.bin`, cửa sổ không chồng dài L (thấp hơn là tốt hơn). **Δ** = Transformer − Mamba cùng L, seed. **p BPC**: kiểm định t ghép cặp trên các khối ≈ 10k ký tự liền nhau của test (cùng khối cho 2 model; không dùng từng cửa sổ vì cửa sổ kề nhau cùng bài viết, không độc lập); **p Top-1 / p Top-3 (McNemar)**: kiểm định ghép cặp chính xác trên 2.000 vị trí của `typing_sim` (từ `logs/<run>_suggest.jsonl`). p lớn nghĩa là chênh lệch không có ý nghĩa thống kê."""))
+Từ `logs/<run>_eval.json` (`evaluate/ksr.py`, fp16, T4). **BPC test**: toàn bộ `test.bin`, cửa sổ không chồng dài L (thấp hơn là tốt hơn). **Δ** = Transformer − Mamba cùng L, seed. **p BPC**: kiểm định t ghép cặp trên các khối ≈ 10k ký tự liền nhau của test (cùng khối cho 2 model; không dùng từng cửa sổ vì cửa sổ kề nhau cùng bài viết, không độc lập); **p Top-1 / p Top-3 (McNemar)**: kiểm định ghép cặp chính xác trên 2.000 vị trí của `typing_sim` (từ `logs/<run>_suggest.jsonl`); **p KSR**: t ghép cặp trên KSR của 50 đoạn mô phỏng gõ (`per_passage`, cùng đoạn cho 2 model). p lớn nghĩa là chênh lệch không có ý nghĩa thống kê."""))
 
 cells.append(code("""from scipy.stats import binomtest, ttest_rel
 
@@ -302,6 +302,13 @@ def p_bpc(em, et):
     blk = lambda w: np.asarray(w[: n * k]).reshape(n, k).mean(1)
     return ttest_rel(blk(wt), blk(wm)).pvalue
 
+def p_ksr(em, et):
+    # t ghép cặp trên KSR của 50 đoạn (cùng đoạn cho 2 model, khớp theo vị trí bắt đầu)
+    pm, pt = em.get("ksr", {}).get("per_passage"), et.get("ksr", {}).get("per_passage")
+    if not (pm and pt) or [x["start"] for x in pm] != [x["start"] for x in pt]:
+        return float("nan")
+    return ttest_rel([x["ksr"] for x in pt], [x["ksr"] for x in pm]).pvalue
+
 NAN = float("nan")
 
 rows3 = []
@@ -330,6 +337,7 @@ for L in LS:
                           "Top-3 a": d(lambda e: e["topk"]["a"]["top3"]),
                           "Top-3 b": d(lambda e: e["topk"]["b"]["top3"]),
                           "KSR": d(lambda e: e["ksr"]["ksr"]), "ms/vị trí": NAN, "p BPC": p_bpc(em, et),
+                          "p KSR": p_ksr(em, et),
                           "p Top-1": mcnemar(rm, rt, "hit1"), "p Top-3": mcnemar(rm, rt, "hit3")})
 t3 = pd.DataFrame(rows3)
 if t3.empty:
@@ -339,9 +347,11 @@ else:
     for c, nd in [("BPC test", 4), ("Top-1", 3), ("Top-3", 3), ("Top-3 a", 3), ("Top-3 b", 3), ("KSR", 3)]:
         fmt[c] = [("" if pd.isna(v) else (f"{v:+.{nd}f}" if str(n).startswith("Δ") else f"{v:.{nd}f}").replace(".", ","))
                   for v, n in zip(t3[c], t3["Lượt"])]
-    for c in ["ms/vị trí", "p BPC", "p Top-1", "p Top-3"]:
+    if "ms/vị trí" in fmt:
+        fmt["ms/vị trí"] = ["" if pd.isna(v) else f"{v:.2f}".replace(".", ",") for v in t3["ms/vị trí"]]
+    for c in ["p BPC", "p KSR", "p Top-1", "p Top-3"]:
         if c in fmt:
-            fmt[c] = ["" if pd.isna(v) else f"{v:.2f}".replace(".", ",") for v in t3[c]]
+            fmt[c] = ["" if pd.isna(v) else ("<0,001" if v < 0.001 else f"{v:.3f}".replace(".", ",")) for v in t3[c]]
     (OUT / "rq1_suggest_table.md").write_text(fmt.fillna("").to_markdown(index=False, disable_numparse=True), encoding="utf-8")
     display(Markdown(fmt.fillna("").to_markdown(index=False, disable_numparse=True)))"""))
 
