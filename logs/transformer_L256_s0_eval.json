@@ -49,7 +49,359 @@
     "ksr_passage_mean": 0.3230843665676876,
     "ksr_passage_std": 0.05154984978569608,
     "suggest_calls": 8277,
-    "time_s": 257.4
+    "time_s": 258.1,
+    "per_passage": [
+      {
+        "start": 403960,
+        "chars": 399,
+        "keys": 265,
+        "selections": 77,
+        "ksr": 0.3358395989974937
+      },
+      {
+        "start": 794774,
+        "chars": 399,
+        "keys": 301,
+        "selections": 73,
+        "ksr": 0.24561403508771928
+      },
+      {
+        "start": 933499,
+        "chars": 400,
+        "keys": 258,
+        "selections": 73,
+        "ksr": 0.355
+      },
+      {
+        "start": 42453,
+        "chars": 400,
+        "keys": 258,
+        "selections": 83,
+        "ksr": 0.355
+      },
+      {
+        "start": 271498,
+        "chars": 400,
+        "keys": 257,
+        "selections": 80,
+        "ksr": 0.3575
+      },
+      {
+        "start": 536113,
+        "chars": 397,
+        "keys": 275,
+        "selections": 82,
+        "ksr": 0.30730478589420657
+      },
+      {
+        "start": 509537,
+        "chars": 400,
+        "keys": 287,
+        "selections": 82,
+        "ksr": 0.2825
+      },
+      {
+        "start": 424607,
+        "chars": 397,
+        "keys": 258,
+        "selections": 77,
+        "ksr": 0.3501259445843829
+      },
+      {
+        "start": 870165,
+        "chars": 398,
+        "keys": 273,
+        "selections": 79,
+        "ksr": 0.314070351758794
+      },
+      {
+        "start": 499751,
+        "chars": 398,
+        "keys": 254,
+        "selections": 77,
+        "ksr": 0.36180904522613067
+      },
+      {
+        "start": 375447,
+        "chars": 398,
+        "keys": 265,
+        "selections": 75,
+        "ksr": 0.3341708542713568
+      },
+      {
+        "start": 611725,
+        "chars": 400,
+        "keys": 244,
+        "selections": 82,
+        "ksr": 0.39
+      },
+      {
+        "start": 934980,
+        "chars": 400,
+        "keys": 264,
+        "selections": 78,
+        "ksr": 0.34
+      },
+      {
+        "start": 952227,
+        "chars": 397,
+        "keys": 238,
+        "selections": 82,
+        "ksr": 0.4005037783375315
+      },
+      {
+        "start": 229056,
+        "chars": 399,
+        "keys": 253,
+        "selections": 82,
+        "ksr": 0.3659147869674185
+      },
+      {
+        "start": 529205,
+        "chars": 400,
+        "keys": 325,
+        "selections": 67,
+        "ksr": 0.1875
+      },
+      {
+        "start": 146043,
+        "chars": 398,
+        "keys": 256,
+        "selections": 82,
+        "ksr": 0.35678391959798994
+      },
+      {
+        "start": 295532,
+        "chars": 400,
+        "keys": 249,
+        "selections": 76,
+        "ksr": 0.3775
+      },
+      {
+        "start": 146539,
+        "chars": 400,
+        "keys": 266,
+        "selections": 73,
+        "ksr": 0.335
+      },
+      {
+        "start": 648408,
+        "chars": 397,
+        "keys": 272,
+        "selections": 72,
+        "ksr": 0.3148614609571788
+      },
+      {
+        "start": 838235,
+        "chars": 397,
+        "keys": 267,
+        "selections": 75,
+        "ksr": 0.327455919395466
+      },
+      {
+        "start": 262676,
+        "chars": 400,
+        "keys": 262,
+        "selections": 77,
+        "ksr": 0.345
+      },
+      {
+        "start": 953940,
+        "chars": 400,
+        "keys": 237,
+        "selections": 84,
+        "ksr": 0.4075
+      },
+      {
+        "start": 558435,
+        "chars": 398,
+        "keys": 268,
+        "selections": 77,
+        "ksr": 0.32663316582914576
+      },
+      {
+        "start": 739433,
+        "chars": 398,
+        "keys": 296,
+        "selections": 81,
+        "ksr": 0.2562814070351759
+      },
+      {
+        "start": 849578,
+        "chars": 400,
+        "keys": 274,
+        "selections": 77,
+        "ksr": 0.315
+      },
+      {
+        "start": 631142,
+        "chars": 398,
+        "keys": 247,
+        "selections": 83,
+        "ksr": 0.3793969849246231
+      },
+      {
+        "start": 945997,
+        "chars": 395,
+        "keys": 270,
+        "selections": 49,
+        "ksr": 0.31645569620253167
+      },
+      {
+        "start": 154103,
+        "chars": 400,
+        "keys": 283,
+        "selections": 82,
+        "ksr": 0.2925
+      },
+      {
+        "start": 765287,
+        "chars": 398,
+        "keys": 288,
+        "selections": 74,
+        "ksr": 0.27638190954773867
+      },
+      {
+        "start": 942502,
+        "chars": 388,
+        "keys": 235,
+        "selections": 74,
+        "ksr": 0.3943298969072165
+      },
+      {
+        "start": 891787,
+        "chars": 400,
+        "keys": 326,
+        "selections": 78,
+        "ksr": 0.185
+      },
+      {
+        "start": 717212,
+        "chars": 400,
+        "keys": 271,
+        "selections": 80,
+        "ksr": 0.3225
+      },
+      {
+        "start": 346237,
+        "chars": 400,
+        "keys": 293,
+        "selections": 79,
+        "ksr": 0.2675
+      },
+      {
+        "start": 495078,
+        "chars": 400,
+        "keys": 252,
+        "selections": 73,
+        "ksr": 0.37
+      },
+      {
+        "start": 587010,
+        "chars": 400,
+        "keys": 276,
+        "selections": 78,
+        "ksr": 0.31
+      },
+      {
+        "start": 105593,
+        "chars": 400,
+        "keys": 280,
+        "selections": 72,
+        "ksr": 0.3
+      },
+      {
+        "start": 370982,
+        "chars": 396,
+        "keys": 296,
+        "selections": 74,
+        "ksr": 0.25252525252525254
+      },
+      {
+        "start": 455270,
+        "chars": 398,
+        "keys": 270,
+        "selections": 76,
+        "ksr": 0.32160804020100503
+      },
+      {
+        "start": 331560,
+        "chars": 398,
+        "keys": 283,
+        "selections": 79,
+        "ksr": 0.2889447236180904
+      },
+      {
+        "start": 640566,
+        "chars": 399,
+        "keys": 321,
+        "selections": 75,
+        "ksr": 0.19548872180451127
+      },
+      {
+        "start": 671537,
+        "chars": 398,
+        "keys": 264,
+        "selections": 54,
+        "ksr": 0.33668341708542715
+      },
+      {
+        "start": 957362,
+        "chars": 400,
+        "keys": 286,
+        "selections": 79,
+        "ksr": 0.285
+      },
+      {
+        "start": 214414,
+        "chars": 400,
+        "keys": 270,
+        "selections": 74,
+        "ksr": 0.325
+      },
+      {
+        "start": 500184,
+        "chars": 399,
+        "keys": 239,
+        "selections": 76,
+        "ksr": 0.40100250626566414
+      },
+      {
+        "start": 907344,
+        "chars": 397,
+        "keys": 276,
+        "selections": 78,
+        "ksr": 0.3047858942065491
+      },
+      {
+        "start": 546680,
+        "chars": 398,
+        "keys": 259,
+        "selections": 79,
+        "ksr": 0.3492462311557789
+      },
+      {
+        "start": 273152,
+        "chars": 400,
+        "keys": 263,
+        "selections": 79,
+        "ksr": 0.3425
+      },
+      {
+        "start": 65307,
+        "chars": 400,
+        "keys": 276,
+        "selections": 76,
+        "ksr": 0.31
+      },
+      {
+        "start": 844134,
+        "chars": 400,
+        "keys": 247,
+        "selections": 73,
+        "ksr": 0.3825
+      }
+    ]
   },
   "bpc": {
     "checkpoint_step": 6103,
