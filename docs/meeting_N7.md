@@ -101,6 +101,6 @@ Từ tuần 2 mỗi người tự làm và tự commit trên nhánh `<mã>/<vi�
 
 - Có mặt: ☐ Ngọc Hà ☐ Thu Hằng ☐ Tiến Dũng ☐ Duyên Hà ☐ Thanh Hằng
 - Quyết định: Q6–Q9 đã chốt 20/11 — thay đổi tại họp (nếu có):
-- Thành viên đã chạy được `00_setup` trên tài khoản riêng:
-- Vướng mắc và người xử lý:
+- Thành viên đã chạy được `00_setup` trên tài khoản riêng: tất cả
+- Vướng mắc và người xử lý: Ngọc Hà TN
 - Hạn tiếp theo: checkpoint P1 trước 30/11; `step()` của cả 2 model trước 01/12; `suggest` chạy được trước 03/12.
