@@ -18,6 +18,9 @@ cells.append(md("""# figures — bảng và biểu đồ từ log huấn luyện
 | Bảng 2 | Tốc độ bench + thời gian huấn luyện thực tế theo L | RQ2 | `rq2_table.md` |
 | Bảng 4 | Phân loại lỗi Top-1 sai: dấu thanh, dấu chữ, viết hoa, chữ gốc (`evaluate/errors.py`, eval_spec mục 6) | Lỗi đặc thù tiếng Việt | `errors_table.md` |
 | Hình 4, Bảng 5 | Độ trễ 1 phím gõ (step + gợi ý) và kích thước trạng thái theo độ dài văn bản đã gõ T (`evaluate/latency.py`) | RQ3 | `fig4_latency_vs_T.png`, `rq3_table.md` |
+| Bảng 5b | Tóm tắt RQ3: ms/phím của 2 model trên T4 và CPU 1 luồng, tỉ lệ Transformer / Mamba | RQ3 | `rq3_summary.md` |
+| Hình 5, Bảng 6 | Ngoại suy độ dài: BPC test và Top-3 khi ngữ cảnh lúc gợi ý dài hơn L lúc huấn luyện (`evaluate.ksr --l_ctx`) | Khám phá (Mô tả bài toán 4.3) | `fig5_extrapolation.png`, `extrapolation_table.md` |
+| Hình 6, Bảng 7 | Δ BPC từng cửa sổ test theo mức lặp copy8 (`evaluate/compare_windows.py`) | Khám phá: vì sao Transformer thắng | `fig6_delta_bpc_by_copy8.png`, `copy8_table.md` |
 | Bảng 3 | BPC toàn bộ test, Top-1/Top-3 (mode a, b, gộp) và KSR từ `logs/<run>_eval.json`, so ghép cặp Mamba vs Transformer (t ghép cặp, McNemar) | RQ1 | `rq1_suggest_table.md` |
 
 **Cách chạy:** mở từ thư mục gốc repo (hoặc `notebooks/`), Run All. Trên Kaggle: clone repo như cell 2 của `train_run.ipynb` rồi chạy notebook này (không cần GPU). Có log mới merge vào `logs/` thì chạy lại là hình tự cập nhật.
@@ -61,12 +64,12 @@ def vn(x, nd=0):
 
 COMMA = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ","))        # trục y kiểu 1,7 thay cho 1.7
 
-def end_labels(ax, items, min_gap):
-    # Ghi giá trị cuối đường, đẩy hai nhãn gần nhau ra xa để không chồng
+def end_labels(ax, items, min_gap, log=False):
+    # Ghi giá trị cuối đường, đẩy hai nhãn gần nhau ra xa để không chồng (log=True: min_gap là hệ số nhân)
     items = sorted(items, key=lambda t: t[1])
     ys = [y for _, y, _ in items]
     for i in range(1, len(ys)):
-        ys[i] = max(ys[i], ys[i - 1] + min_gap)
+        ys[i] = max(ys[i], ys[i - 1] * min_gap if log else ys[i - 1] + min_gap)
     for (x, _, txt), y in zip(items, ys):
         ax.annotate(txt, (x, y), xytext=(5, 0), textcoords="offset points", va="center", fontsize=9, color="#333333",
                     annotation_clip=False)
@@ -384,14 +387,41 @@ else:
 
 cells.append(md("""## Hình 4, Bảng 5 — RQ3: độ trễ khi gõ và bộ nhớ theo độ dài văn bản đã gõ T
 
-Từ `logs/latency/<run>_<thiết bị>.csv` (`evaluate/latency.py`, eval_spec mục 5): nạp trước T ký tự test, rồi đo 50 phím liên tiếp, mỗi phím = `step` + gợi ý (beam 5). Trung vị; batch 1. **State** = trạng thái Mamba / KV cache Transformer của 1 chuỗi sau khi nạp T ký tự. Transformer chỉ huấn luyện tới L = 4.096: với T lớn hơn chỉ đo tốc độ, bộ nhớ (cache dài T), không xét chất lượng."""))
+Từ `logs/latency/<run>_<thiết bị>[_run<k>].csv` (`evaluate/latency.py`, eval_spec mục 5): nạp trước T ký tự test, rồi đo 50 phím liên tiếp, mỗi phím = `step` + gợi ý (beam 5). Trung vị; batch 1. Một thiết bị đo nhiều lần (`_run1`, `_run2`) thì lấy trung bình các lần, cột **Lệch** = (lớn nhất − nhỏ nhất) / trung bình của ms/phím. **State** = trạng thái Mamba / KV cache Transformer của 1 chuỗi sau khi nạp T ký tự. **Model MB** tính theo độ chính xác lúc đo (fp16 trên T4, fp32 trên CPU). T > L lúc huấn luyện chỉ dùng để đo tốc độ, bộ nhớ; chất lượng gợi ý khi đó xem Hình 5."""))
 
-cells.append(code("""lat_files = sorted((LOGS / "latency").glob("*.csv"))
-lat = pd.concat([pd.read_csv(f) for f in lat_files], ignore_index=True) if lat_files else pd.DataFrame()
-if lat.empty:
+cells.append(code("""frames = []
+for f in sorted((LOGS / "latency").glob("*.csv")):
+    d = pd.read_csv(f)
+    m_ = re.search(r"_run(\\d+)$", f.stem)
+    d["rep"] = int(m_.group(1)) if m_ else 1
+    frames.append(d)
+raw = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+CPU_NAME = ""
+for lf in sorted((LOGS / "latency").glob("lscpu*.txt")):
+    mm = re.search(r"Model name:\\s*(.+)", lf.read_text(encoding="utf-8"))
+    CPU_NAME = mm.group(1).strip() if mm else CPU_NAME
+if raw.empty:
     print("Chưa có logs/latency/*.csv — chạy python -m evaluate.latency --run <run> (eval_run: LATENCY = True)")
 else:
+    # latency.py ghi model_mb theo fp16; tính lại theo dtype lúc đo
+    raw["model_mb"] = raw.params * raw["dtype"].map({"fp32": 4, "fp16": 2}).fillna(2) / 2**20
+    keys = ["device", "dtype", "run", "model", "train_L", "T"]
+    lat = raw.groupby(keys, as_index=False).agg(
+        total_ms=("total_ms", "mean"), step_ms=("step_ms", "mean"), suggest_ms=("suggest_ms", "mean"),
+        total_p90_ms=("total_p90_ms", "mean"), peak_mem_mb=("peak_mem_mb", "mean"), state_mb=("state_mb", "mean"),
+        model_mb=("model_mb", "first"), n_rep=("rep", "nunique"),
+        spread=("total_ms", lambda s: (s.max() - s.min()) / s.mean()))
+
+    def dev_title(dev, g):
+        n = int(g.n_rep.max())
+        rep_txt = f", trung bình {n} lần đo" if n > 1 else ""
+        if str(dev).lower().startswith("cpu"):
+            th = re.sub(r"\\D", "", str(dev)) or "?"
+            return f"CPU {th} luồng" + (f" ({CPU_NAME})" if CPU_NAME else "") + f", {g['dtype'].iloc[0]}, batch 1{rep_txt}"
+        return f"{dev}, {g['dtype'].iloc[0]}, batch 1{rep_txt}"
+
     for dev, g in lat.groupby("device"):
+        is_cpu = str(dev).lower().startswith("cpu")
         fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4))
         ends1, ends2 = [], []
         for run, d in g.groupby("run"):
@@ -402,9 +432,18 @@ else:
             a1.plot(d["T"], d.step_ms, "o--", color=COLOR[m], markersize=4, alpha=0.6, label=f"{lab}: chỉ step")
             a2.plot(d["T"], d.state_mb, "o-", color=COLOR[m], markersize=6, label=lab)
             last = d.iloc[-1]
-            ends1.append((last["T"], last.total_ms, f"{vn(last.total_ms, 1)} ms"))
+            ends1.append((last["T"], last.total_ms, f"{vn(last.total_ms, 0 if last.total_ms >= 100 else 1)} ms"))
             ends2.append((last["T"], last.state_mb, f"{vn(last.state_mb, 2)} MB"))
-        end_labels(a1, ends1, min_gap=a1.get_ylim()[1] * 0.06)
+        if is_cpu:          # Transformer trải từ vài chục tới vài nghìn ms -> thang log để thấy cả 2 đường
+            a1.set_yscale("log")
+            a1.yaxis.set_major_formatter(FuncFormatter(lambda v, _: vn(v)))
+            ymax = g[["total_ms", "step_ms"]].max().max()
+            a1.set_ylim(g.step_ms.min() * 0.6, ymax * 6)
+            end_labels(a1, ends1, min_gap=1.5, log=True)
+        else:
+            a1.set_ylim(0, g[["total_ms", "step_ms"]].max().max() * 1.55)
+            end_labels(a1, ends1, min_gap=a1.get_ylim()[1] * 0.06)
+        a2.set_ylim(bottom=0)
         end_labels(a2, ends2, min_gap=a2.get_ylim()[1] * 0.06)
         for a in (a1, a2):
             a.set_xscale("log", base=2)
@@ -412,31 +451,188 @@ else:
             a.set_xticks(ticks, [vn(t) for t in ticks])
             a.minorticks_off()
             a.set_xlabel("Độ dài văn bản đã gõ T (ký tự, thang log)")
-            a.set_ylim(bottom=0)
-            a.legend()
-        a1.set_ylabel("ms / phím gõ (trung vị 50 phím)")
+        a1.set_ylabel("ms / phím gõ (trung vị 50 phím" + (", thang log)" if is_cpu else ")"))
         a1.set_title("Độ trễ 1 phím: step + 3 gợi ý (thấp hơn là tốt hơn)", loc="left")
-        a1.set_ylim(0, g[["total_ms", "step_ms"]].max().max() * 1.55)
         a1.legend(fontsize=8, loc="upper left", ncol=2)
         a2.set_ylabel("MB / chuỗi")
         a2.yaxis.set_major_formatter(COMMA)
         a2.set_title("Kích thước trạng thái (KV cache / SSM state)", loc="left")
-        fig.suptitle(f"RQ3 — {dev}, {g.dtype.iloc[0]}, batch 1", x=0.01, ha="left", fontsize=12)
+        a2.legend()
+        fig.suptitle("RQ3 — " + dev_title(dev, g), x=0.01, ha="left", fontsize=12)
         fig.tight_layout()
         tag = "".join(c for c in str(dev).lower().replace("tesla ", "") if c.isalnum())
-        fig.savefig(OUT / ("fig4_latency_vs_T.png" if dev.lower().startswith("tesla") else f"fig4_latency_vs_T_{tag}.png"),
+        fig.savefig(OUT / ("fig4_latency_vs_T.png" if str(dev).lower().startswith("tesla") else f"fig4_latency_vs_T_{tag}.png"),
                     bbox_inches="tight")
         plt.show()
+
     t5 = lat.sort_values(["device", "model", "train_L", "T"])[["device", "run", "T", "total_ms", "step_ms", "suggest_ms",
-                                                                "total_p90_ms", "peak_mem_mb", "state_mb", "model_mb"]]
+                                                                "total_p90_ms", "peak_mem_mb", "state_mb", "model_mb",
+                                                                "n_rep", "spread"]]
     t5 = t5.rename(columns={"device": "Thiết bị", "run": "Lượt", "total_ms": "ms/phím", "step_ms": "step ms",
                             "suggest_ms": "gợi ý ms", "total_p90_ms": "p90 ms", "peak_mem_mb": "Bộ nhớ đỉnh MB",
-                            "state_mb": "State MB", "model_mb": "Model MB"})
+                            "state_mb": "State MB", "model_mb": "Model MB", "n_rep": "Số lần đo", "spread": "Lệch"})
     fmt = t5.copy()
     for c, nd in [("ms/phím", 1), ("step ms", 2), ("gợi ý ms", 1), ("p90 ms", 1), ("Bộ nhớ đỉnh MB", 0), ("State MB", 2), ("Model MB", 1)]:
         fmt[c] = [("" if pd.isna(v) else vn(v, nd)) for v in t5[c]]
     fmt["T"] = [vn(v) for v in t5["T"]]
+    fmt["Lệch"] = [("" if n < 2 else f"{vn(100 * v, 1)}%") for n, v in zip(t5["Số lần đo"], t5["Lệch"])]
     (OUT / "rq3_table.md").write_text(fmt.to_markdown(index=False, disable_numparse=True), encoding="utf-8")
+    display(Markdown(fmt.to_markdown(index=False, disable_numparse=True)))"""))
+
+cells.append(md("""## Bảng 5b — Tóm tắt RQ3: ms/phím theo thiết bị, tỉ lệ Transformer / Mamba
+
+Cặp lượt cùng L lúc huấn luyện, mỗi thiết bị một cặp cột. Tỉ lệ > 1: Mamba nhanh hơn."""))
+
+cells.append(code("""if raw.empty:
+    print("Chưa có số đo RQ3")
+else:
+    parts = []
+    for (dev, L), g in lat.groupby(["device", "train_L"]):
+        if set(g.model) != set(MODELS):
+            continue
+        pv = g.pivot_table(index="T", columns="model", values="total_ms")
+        short = "CPU" if str(dev).lower().startswith("cpu") else str(dev).replace("Tesla ", "")
+        pv.columns = [f"{short} {LABEL[c]}" for c in pv.columns]
+        pv[f"{short} T/M"] = pv[f"{short} Transformer"] / pv[f"{short} Mamba"]
+        parts.append(pv)
+    s5 = pd.concat(parts, axis=1).reset_index()
+    fmt = s5.copy()
+    for c in s5.columns:
+        if c == "T":
+            fmt[c] = [vn(v) for v in s5[c]]
+        elif c.endswith("T/M"):
+            fmt[c] = [("" if pd.isna(v) else vn(v, 1) + "×") for v in s5[c]]
+        else:
+            fmt[c] = [("" if pd.isna(v) else vn(v, 0 if v >= 100 else 1)) for v in s5[c]]
+    (OUT / "rq3_summary.md").write_text(fmt.to_markdown(index=False, disable_numparse=True), encoding="utf-8")
+    display(Markdown(fmt.to_markdown(index=False, disable_numparse=True)))"""))
+
+cells.append(md("""## Hình 5, Bảng 6 — Ngoại suy độ dài: ngữ cảnh lúc gợi ý dài hơn L lúc huấn luyện
+
+Từ các khóa `bpc_ctx<N>`, `topk_ctx<N>` trong `logs/<run>_eval.json` (`python -m evaluate.ksr --run <run> --l_ctx N --skip_ksr`). Dòng `l_ctx = L` là kết quả chính của lượt đó (Bảng 3). BPC ở mỗi `l_ctx` tính trên cửa sổ không chồng dài `l_ctx` nên số cửa sổ khác nhau; Top-k dùng cùng 2.000 vị trí, chỉ khác số ký tự model được nhìn."""))
+
+cells.append(code("""rows = []
+for f in sorted(LOGS.glob("*_eval.json")):
+    run = f.name[: -len("_eval.json")]
+    mt = RUN_RE.match(run)
+    if not mt:
+        continue
+    e = json.loads(f.read_text(encoding="utf-8"))
+    ctxs = sorted(int(k[len("topk_ctx"):]) for k in e if k.startswith("topk_ctx"))
+    if not ctxs:
+        continue
+    L = int(mt.group(2))
+    for c, sfx in [(L, "")] + [(c, f"_ctx{c}") for c in ctxs]:
+        t, b = e.get("topk" + sfx, {}), e.get("bpc" + sfx, {})
+        rows.append({"run": run, "model": mt.group(1), "L": L, "l_ctx": c, "bpc": b.get("bpc"),
+                     "top1": t.get("all", {}).get("top1"), "top3": t.get("all", {}).get("top3"),
+                     "top3_a": t.get("a", {}).get("top3"), "top3_b": t.get("b", {}).get("top3")})
+ext = pd.DataFrame(rows)
+if ext.empty:
+    print("Chưa có kết quả ngoại suy (khóa topk_ctx* trong _eval.json)")
+else:
+    ext = ext.sort_values(["L", "model", "l_ctx"])
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4))
+    for run, d in ext.groupby("run"):
+        m, L = d.model.iloc[0], d.L.iloc[0]
+        lab = f"{LABEL[m]} (train L = {vn(L)})"
+        a1.plot(d.l_ctx, d.bpc, "o-", color=COLOR[m], markersize=6, label=lab)
+        a2.plot(d.l_ctx, 100 * d.top3, "o-", color=COLOR[m], markersize=6, label=lab)
+        for a, col, nd, mul, unit in [(a1, "bpc", 3, 1, ""), (a2, "top3", 1, 100, "%")]:
+            last = d.iloc[-1]
+            a.annotate(vn(mul * last[col], nd) + unit, (last.l_ctx, mul * last[col]), xytext=(6, 0),
+                       textcoords="offset points", va="center", fontsize=9, color="#333333")
+    for a in (a1, a2):
+        for L in sorted(ext.L.unique()):
+            a.axvline(L, color="#999999", ls=":", lw=1)
+        a.set_xscale("log", base=2)
+        ticks = sorted(ext.l_ctx.unique())
+        a.set_xticks(ticks, [vn(t) for t in ticks])
+        a.minorticks_off()
+        a.set_xlabel("Số ký tự ngữ cảnh khi gợi ý l_ctx (thang log; vạch chấm = L lúc huấn luyện)")
+        a.legend()
+    a1.set_ylabel("BPC test (bit / ký tự)")
+    a1.yaxis.set_major_formatter(COMMA)
+    a1.set_title("BPC test (thấp hơn là tốt hơn)", loc="left")
+    a2.set_ylabel("Top-3 (%), gộp chức năng a + b")
+    a2.set_ylim(0, 100)
+    a2.set_title("Độ chính xác gợi ý Top-3", loc="left")
+    fig.suptitle("Ngoại suy độ dài — Transformer (RoPE) hỏng khi ngữ cảnh vượt L; Mamba giữ nguyên",
+                 x=0.01, ha="left", fontsize=12)
+    fig.tight_layout()
+    fig.savefig(OUT / "fig5_extrapolation.png", bbox_inches="tight")
+    plt.show()
+
+    t6 = ext[["run", "l_ctx", "bpc", "top1", "top3", "top3_a", "top3_b"]].copy()
+    fmt = t6.rename(columns={"run": "Lượt", "l_ctx": "l_ctx", "bpc": "BPC test", "top1": "Top-1", "top3": "Top-3",
+                             "top3_a": "Top-3 (a)", "top3_b": "Top-3 (b)"})
+    fmt["l_ctx"] = [vn(v) + (" (= L)" if v == L else "") for v, L in zip(ext.l_ctx, ext.L)]
+    fmt["BPC test"] = [vn(v, 4) for v in t6.bpc]
+    for c in ["Top-1", "Top-3", "Top-3 (a)", "Top-3 (b)"]:
+        fmt[c] = [vn(v, 3) for v in fmt[c]]
+    (OUT / "extrapolation_table.md").write_text(fmt.to_markdown(index=False, disable_numparse=True), encoding="utf-8")
+    display(Markdown(fmt.to_markdown(index=False, disable_numparse=True)))"""))
+
+cells.append(md("""## Hình 6, Bảng 7 — Δ BPC từng cửa sổ test theo mức lặp copy8
+
+Từ `logs/analysis/<a>_vs_<b>_windows.csv` (`evaluate/compare_windows.py`). Δ = BPC Transformer − BPC Mamba trên cùng cửa sổ test dài L (âm: Transformer tốt hơn). **copy8** = tỉ lệ vị trí mà chuỗi 8 ký tự kết thúc tại đó đã xuất hiện trước đó trong cùng cửa sổ, tức phần văn bản chép lại được từ ngữ cảnh. Nhóm theo phân vị copy8 của từng L, giống output của `compare_windows`: thấp (< trung vị), trung vị – p90, cao (≥ p90)."""))
+
+cells.append(code("""wrows, groups = [], []
+GROUPS = ["thấp\\n(< trung vị)", "trung bình\\n(trung vị – p90)", "cao\\n(≥ p90)"]
+for f in sorted((LOGS / "analysis").glob("*_windows.csv")):
+    mt = re.match(r"^(mamba_L(\\d+)_s\\d+)_vs_(transformer_L\\d+_s\\d+)_windows$", f.stem)
+    if not mt:
+        continue
+    d = pd.read_csv(f)
+    L = int(mt.group(2))
+    med, p90 = d.copy8.median(), d.copy8.quantile(0.9)
+    d["grp"] = pd.cut(d.copy8, [-1, med, p90, 2], right=False, labels=GROUPS)
+    g = d.groupby("grp", observed=False).delta.agg(["mean", "count"]).reset_index()
+    g["L"] = L
+    groups.append(g)
+    wrows.append({"Cặp": f"{mt.group(1)} vs {mt.group(3)}", "L": L, "Số cửa sổ": len(d),
+                  "Transformer thắng": (d.delta < 0).mean(), "Δ trung bình": d.delta.mean(),
+                  "r(Δ, copy8)": d.delta.corr(d.copy8),
+                  **{f"Δ copy8 {k.split(chr(10))[0]}": v for k, v in zip(GROUPS, g["mean"])}})
+if not wrows:
+    print("Chưa có logs/analysis/*_windows.csv — chạy python -m evaluate.compare_windows")
+else:
+    gg = pd.concat(groups, ignore_index=True)
+    Ls = sorted(gg.L.unique())
+    shades = ["#9aa5b1", "#3e4c59", "#616e7c", "#cbd2d9"]
+    fig, ax = plt.subplots(figsize=(8.5, 4.2))
+    w = 0.8 / len(Ls)
+    for i, L in enumerate(Ls):
+        d = gg[gg.L == L]
+        r = next(x["r(Δ, copy8)"] for x in wrows if x["L"] == L)
+        xs = [j + (i - (len(Ls) - 1) / 2) * w for j in range(len(GROUPS))]
+        bars = ax.bar(xs, d["mean"], width=w * 0.92, color=shades[i % len(shades)],
+                      label=f"L = {vn(L)}: {vn(d['count'].sum())} cửa sổ, r(Δ, copy8) = {vn(r, 2)}")
+        for x, v, n in zip(xs, d["mean"], d["count"]):
+            ax.annotate(vn(v, 3), (x, v), xytext=(0, 4 if v >= 0 else -4), textcoords="offset points",
+                        ha="center", va="bottom" if v >= 0 else "top", fontsize=9, color="#333333")
+    ax.axhline(0, color="#555555", lw=1)
+    ax.set_xticks(range(len(GROUPS)), GROUPS)
+    ax.set_xlabel("Mức lặp trong cửa sổ (copy8)")
+    ax.set_ylabel("Δ BPC = Transformer − Mamba (bit)")
+    ax.yaxis.set_major_formatter(COMMA)
+    lo = gg["mean"].min()
+    ax.set_ylim(lo * 1.35, max(0.05, gg["mean"].max() * 1.6))
+    ax.text(0.99, 0.02, "dưới 0: Transformer tốt hơn", transform=ax.transAxes, ha="right", fontsize=9, color="#555555")
+    ax.legend(loc="lower left", fontsize=9)
+    ax.set_title("Đoạn văn càng lặp lại, Transformer càng thắng Mamba", loc="left")
+    fig.tight_layout()
+    fig.savefig(OUT / "fig6_delta_bpc_by_copy8.png", bbox_inches="tight")
+    plt.show()
+
+    t7 = pd.DataFrame(wrows).sort_values("L")
+    fmt = t7.copy()
+    fmt["L"] = [vn(v) for v in t7.L]
+    fmt["Số cửa sổ"] = [vn(v) for v in t7["Số cửa sổ"]]
+    fmt["Transformer thắng"] = [f"{vn(100 * v, 1)}%" for v in t7["Transformer thắng"]]
+    for c in [c for c in t7.columns if c.startswith("Δ") or c.startswith("r(")]:
+        fmt[c] = [vn(v, 3) for v in t7[c]]
+    (OUT / "copy8_table.md").write_text(fmt.to_markdown(index=False, disable_numparse=True), encoding="utf-8")
     display(Markdown(fmt.to_markdown(index=False, disable_numparse=True)))"""))
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={
