@@ -5,95 +5,89 @@ Transformer kèm thời gian phản hồi (ms); bấm vào gợi ý để chèn 
 
 Chạy (thư mục gốc repo, CPU là đủ; Mamba tự dùng backend torch khi không có GPU):
     pip install torch numpy pyyaml gradio
-    python -m demo.app                                    # checkpoint mặc định theo Q15
-    python -m demo.app --mamba checkpoints/mamba_L1024_s0/ckpt_latest.pt --transformer ...
+    python -m demo.app                                    # checkpoint theo Q15, CPU 1 luồng như đo RQ3
+    python -m demo.app --threads 4                        # nhanh hơn trên laptop nhiều nhân
+    python -m demo.app --mamba_ctx 1024                   # Mamba cũng chỉ nhìn 1.024 ký tự cuối (như lúc chấm Top-k)
     python -m demo.app --share                            # trên Kaggle: tạo link công khai tạm thời
 
-Khung 30/11 — còn cho tuần 3: giữ TypingContext giữa các lần gõ (hiện mỗi lần gõ nạp lại tối đa l_ctx ký tự, nên ms
-gồm cả thời gian nạp, chưa phải số đo RQ3); tests/test_demo.py; video 30–45 giây.
+Mỗi model giữ ngữ cảnh giữa các lần gõ (demo/live.py): gõ thêm 1 ký tự chỉ tốn 1 step, Backspace / Telex quay lui vài
+ký tự, nên số ms hiển thị là độ trễ 1 phím như RQ3 (step + 3 gợi ý). Ngữ cảnh mặc định: Mamba giữ toàn bộ văn bản trong
+trạng thái cố định; Transformer nhìn 1.024 ký tự cuối (vượt L thì hỏng, Hình 5) — văn bản dài hơn thì mỗi phím phải nạp
+lại cả cửa sổ.
 """
 from __future__ import annotations
 
 import argparse
-import time
+import threading
 from pathlib import Path
 
 import gradio as gr
 import torch
 
-from evaluate.common import is_letter, load_run
-from evaluate.suggest import suggest
+from demo.live import LiveContext, insert_word, word_prefix
+from evaluate.common import load_run
 
-DEFAULT_CKPT = {"Mamba": "checkpoints/mamba_L1024_s2/ckpt_latest.pt",          # Q15 (đề xuất): val BPC tốt nhất L1024
+DEFAULT_CKPT = {"Mamba": "checkpoints/mamba_L1024_s2/ckpt_latest.pt",          # Q15: val BPC tốt nhất ở L = 1.024
                 "Transformer": "checkpoints/transformer_L1024_s1/ckpt_latest.pt"}
-L_CTX = 1024   # model chỉ nhìn 1.024 ký tự cuối, đúng L lúc huấn luyện
 K = 3
 
 
-# ---------- logic thuần (không phụ thuộc Gradio) — viết test cho phần này ----------
-def word_prefix(text: str) -> str:
-    """Phần từ đang gõ dở = các chữ cái liên tiếp ở cuối văn bản ('' nếu vừa gõ dấu cách -> chức năng (b))."""
-    i = len(text)
-    while i > 0 and is_letter(text[i - 1]):
-        i -= 1
-    return text[i:]
+def vn(x: float, nd: int = 0) -> str:
+    return f"{x:,.{nd}f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
-def insert_word(text: str, word: str) -> str:
-    """Chèn từ được chọn: (a) thay phần từ đang gõ dở, (b) nối vào sau dấu cách; luôn thêm 1 dấu cách sau từ."""
-    if not word:
-        return text
-    prefix = word_prefix(text)
-    return text[: len(text) - len(prefix)] + word + " "
-
-
-# ---------- model ----------
-def load_models(paths: dict[str, str]) -> dict:
+def load_models(paths: dict[str, str], ctx: dict[str, int | None]) -> dict[str, LiveContext]:
     device = torch.device("cpu")
-    models = {}
+    live = {}
     for name, p in paths.items():
         if not Path(p).is_file():
             raise SystemExit(f"Không thấy checkpoint {name}: {p}")
         m, v, info = load_run(p, device)
+        m.eval()
         print(f"{name:12s} {info['run_name']} step {info['step']} backend {info['backend']} "
-              f"{m.num_params() / 1e6:.2f}M tham số", flush=True)
-        models[name] = (m, v, info)
-    return models
+              f"{m.num_params() / 1e6:.2f}M tham số · ngữ cảnh {ctx[name] or 'toàn bộ'}", flush=True)
+        live[name] = LiveContext(m, v, l_ctx=ctx[name])
+    return live
 
 
-def run_suggest(model, vocab, text: str) -> tuple[list[str], float]:
-    if not text:
-        return [""] * K, 0.0
-    t0 = time.perf_counter()
-    with torch.inference_mode():
-        words = suggest(model, vocab, text, k=K, l_ctx=L_CTX)
-    ms = (time.perf_counter() - t0) * 1000
-    return (list(words) + [""] * K)[:K], ms
+def status_line(name: str, ctx: LiveContext, r: dict) -> str:
+    if not r["n_chars"]:
+        return f"**{name}**"
+    if not ctx.l_ctx:
+        scope = f"toàn bộ {vn(r['n_chars'])} ký tự"
+    elif r["n_chars"] > ctx.l_ctx:
+        scope = f"{vn(ctx.l_ctx)} ký tự cuối (cửa sổ trượt)"
+    else:
+        scope = f"{vn(r['n_chars'])} ký tự (tối đa {vn(ctx.l_ctx)} ký tự cuối)"
+    return (f"**{name}** · **{vn(r['total_ms'])} ms** ({r['op']} {vn(r['update_ms'])} ms + gợi ý {vn(r['suggest_ms'])} ms)"
+            f" · ngữ cảnh: {scope} · state {vn(r['state_mb'], 2)} MB")
 
 
-# ---------- giao diện ----------
-def build_ui(models: dict) -> gr.Blocks:
-    names = list(models)
+def build_ui(live: dict[str, LiveContext]) -> gr.Blocks:
+    names = list(live)
+    lock = threading.Lock()        # 1 người dùng; tránh 2 sự kiện cùng sửa state
 
     def on_change(text):
         outs = []
-        for name in names:
-            m, v, _ = models[name]
-            words, ms = run_suggest(m, v, text)
-            outs += [gr.update(value=w, visible=bool(w)) for w in words]
-            outs.append(f"**{name}** · {ms:.0f} ms")
+        with lock:
+            for name in names:
+                r = live[name].type_and_suggest(text, K)
+                words = (r["words"] + [""] * K)[:K]
+                outs += [gr.update(value=w, visible=bool(w)) for w in words]
+                outs.append(status_line(name, live[name], r))
         mode = "(a) hoàn thành từ đang gõ" if word_prefix(text) else "(b) gợi ý từ tiếp theo"
-        return outs + [f"Chế độ: {mode} · {len(text)} ký tự đã gõ"]
+        return outs + [f"Chế độ: {mode} · {vn(len(text))} ký tự đã gõ"]
 
     with gr.Blocks(title="Bàn phím gợi ý từ tiếng Việt — Mamba vs Transformer") as ui:
         gr.Markdown("## Bàn phím gợi ý từ tiếng Việt — Mamba vs Transformer\n"
-                    "Gõ vào ô dưới; bấm một gợi ý để chèn từ.")
+                    "Gõ vào ô dưới; bấm một gợi ý để chèn từ. Số ms = độ trễ 1 phím gõ (cập nhật ngữ cảnh + 3 gợi ý), CPU.")
         box = gr.Textbox(label="Văn bản", lines=4, placeholder="Hôm nay trời đ")
         status = gr.Markdown()
         outputs, buttons = [], []
         for name in names:
             with gr.Row():
                 label = gr.Markdown(f"**{name}**")
+            with gr.Row():
                 btns = [gr.Button("", visible=False, size="sm") for _ in range(K)]
             buttons += btns
             outputs += btns + [label]
@@ -109,14 +103,16 @@ def main():
     ap = argparse.ArgumentParser(description="Demo bàn phím gợi ý từ (Mamba vs Transformer)")
     ap.add_argument("--mamba", default=DEFAULT_CKPT["Mamba"])
     ap.add_argument("--transformer", default=DEFAULT_CKPT["Transformer"])
-    ap.add_argument("--threads", type=int, default=None, help="số luồng CPU (mặc định của torch)")
+    ap.add_argument("--mamba_ctx", type=int, default=0, help="số ký tự cuối Mamba được nhìn (0 = toàn bộ văn bản)")
+    ap.add_argument("--transformer_ctx", type=int, default=1024, help="số ký tự cuối Transformer được nhìn (= L)")
+    ap.add_argument("--threads", type=int, default=1, help="số luồng CPU (1 = như đo RQ3)")
     ap.add_argument("--port", type=int, default=7860)
     ap.add_argument("--share", action="store_true")
     args = ap.parse_args()
-    if args.threads:
-        torch.set_num_threads(args.threads)
-    models = load_models({"Mamba": args.mamba, "Transformer": args.transformer})
-    build_ui(models).launch(server_port=args.port, share=args.share)
+    torch.set_num_threads(args.threads)
+    live = load_models({"Mamba": args.mamba, "Transformer": args.transformer},
+                       {"Mamba": args.mamba_ctx or None, "Transformer": args.transformer_ctx or None})
+    build_ui(live).launch(server_port=args.port, share=args.share)
 
 
 if __name__ == "__main__":
