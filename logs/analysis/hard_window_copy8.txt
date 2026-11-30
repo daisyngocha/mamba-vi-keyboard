@@ -1,0 +1,88 @@
+Δ = transformer_L256_s0 − mamba_L256_s0 | 3914 cửa sổ × 256 | Δ trung bình -0.0039, trung vị +0.0120 | b thắng 44.4% cửa sổ
+
+(1) Tương quan Pearson của Δ với đặc trưng cửa sổ (âm = đặc trưng càng cao thì b càng thắng):
+    copy8      r = -0.437   (trung bình 0.041)
+    digit      r = -0.075   (trung bình 0.021)
+    ascii      r = -0.228   (trung bình 0.736)
+    upper      r = -0.168   (trung bình 0.066)
+    non_letter r = +0.022   (trung bình 0.266)
+    unk        r = -0.052   (trung bình 0.001)
+    Δ trung bình theo copy8: thấp (< trung vị) +0.0229 (n=1869) | trung vị–p90 -0.0075 (n=1652) | cao (≥ p90) -0.1160 (n=393)
+
+(2) Cụm cửa sổ transformer_L256_s0 THẮNG nhiều nhất:
+  cửa sổ 3177–3196 (ký tự 813,312–818,432): BPC a 3.02 · b 2.17 · Δ -0.85 · copy8 0.26 · digit 0.00 · ascii 0.98
+     Muntiacus (Mang)\nMuntiacus atherodes Muntiacus feae Muntiacus muntjak Mang Ấn Độ (Muntiacus aureus gồm M. muntjak)\nMang Sri Lanka (Muntiacus malabaricus; gồm M. muntjak)\nMuntiacus nigripes Muntiacus vaginalis Mang Roosevelt (Muntiacus roos
+  cửa sổ 768–769 (ký tự 196,608–197,120): BPC a 2.75 · b 1.93 · Δ -0.83 · copy8 0.10 · digit 0.00 · ascii 0.97
+    c loài\nVespa affinis\nVespa analis\nVespa basalis\nVespa bellicosa\nVespa bicolor\n†Vespa bilineata\nVespa binghami\n†Vespa ciliata\n†Vespa cordifera\nVespa crabro\n†Vespa crabroniformis\n†Vespa dasypodia\nVespa ducalis\nVespa dybowskii\nVespa fervida\nVe
+  cửa sổ 3756–3757 (ký tự 961,536–962,048): BPC a 3.06 · b 2.25 · Δ -0.81 · copy8 0.14 · digit 0.00 · ascii 0.70
+    uán Âm\nBạch Y Quán Âm\nLiên Ngọa Quán Âm\nLang Kiến Quán Âm\nThí Dược Quán Âm\nNgư Lam Quán Âm\nĐức Vương Quán Âm\nThủy Nguyệt Quán Âm\nNhất Diệp Quán Âm\nThanh Cảnh Quán Âm\nUy Đức Quán Âm\nDiên Mạng Quán Âm\nChúng Bảo Quán Âm\nNham Hộ Quán Âm\nNăng Tĩ
+  cửa sổ 826–827 (ký tự 211,456–211,968): BPC a 2.39 · b 1.64 · Δ -0.75 · copy8 0.30 · digit 0.19 · ascii 0.89
+    siêu cúp\n2023 - Cúp Thaco\n2022 - Cúp Thaco\n2020 - Cúp Thaco\n2019 - Cúp Thaco\n2018 - Cúp Thaco\n2017 - Cúp Thaco\n2016 - Cúp Tiền Phong - Thaco\n2015 - Cúp Tiền Phong - Thaco\n2014 - Cúp Tiền Phong - Thaco\n2013 - Cúp VPP Hồng Hà\n2012 - Cúp PV Ga
+  cửa sổ 3485–3487 (ký tự 892,160–892,928): BPC a 2.68 · b 2.22 · Δ -0.46 · copy8 0.21 · digit 0.00 · ascii 0.70
+    m trụ, Trị địa tâm trụ, Tu hành tâm trụ, Sinh quý tâm trụ, Phương tiện cụ trúc tâm trụ, Chánh tâm trụ, Bất thoái tâm trụ, Đồng chân tâm trụ, Pháp vương tử tâm trụ và Quán đảnh tâm trụ.\nThập Hạnh vị: Hoan hỷ tâm hạnh, Nhiêu ích tâm hạnh, Vô 
+  cửa sổ 449–451 (ký tự 114,944–115,712): BPC a 2.79 · b 2.50 · Δ -0.29 · copy8 0.05 · digit 0.00 · ascii 0.88
+    Barnett: Viola\nDiana Baron: Quảng cáo, Quan hệ công chúng\nJim Bates: Quan hệ công chúng\nAlla Benyatov: Quảng bá\nShalik Berry: A&R\nMichelle Bishop: Violin\nJohn Branca: Điều hành sản xuất, Quản lý\nDewey Bunnell: Nhạc sĩ\nDavid Byrnes: Luật sư 
+
+(3) Cụm cửa sổ mamba_L256_s0 THẮNG nhiều nhất:
+  cửa sổ 403–404 (ký tự 103,168–103,680): BPC a 1.62 · b 1.91 · Δ +0.29 · copy8 0.01 · digit 0.13 · ascii 0.99
+    Grove Dictionary of Music and Musicians, ed. Stanley Sadie. 20 vol. London, Macmillan Publishers Ltd., 1980. ISBN 1-56159-174-2 [Retrieved 2004-05-27]\n[see also: galileo.rice.edu Retrieved 2011-12-01]\nGustave Reese, Music in the Renaissance
+  cửa sổ 2267–2268 (ký tự 580,352–580,864): BPC a 0.35 · b 0.64 · Δ +0.28 · copy8 0.02 · digit 0.01 · ascii 0.71
+    hiết kế và chế tạo\nHunter có trọng lượng choán nước tiêu chuẩn , và lên đến khi đầy tải. Nó có chiều dài chung , mạn thuyền rộng và độ sâu của mớn nước là . Nó được dẫn động bởi hai turbine hơi nước Parsons truyền động ra hai trục chân vịt,
+  cửa sổ 532–533 (ký tự 136,192–136,704): BPC a 1.22 · b 1.44 · Δ +0.22 · copy8 0.02 · digit 0.06 · ascii 0.81
+     tham chiến trong cuộc Chiến tranh Bảy tuần chống Áo năm 1866 và cuộc Chiến tranh Pháp-Đức (1870 – 1871).\nTiểu sử\nHermann von Randow sinh vào tháng 1 năm 1847, tốt nghiệp bằng Abitur tại Học viện Hiệp sĩ (Ritterakademie) St. Johannes tại Li
+  cửa sổ 1881–1882 (ký tự 481,536–482,048): BPC a 0.95 · b 1.16 · Δ +0.21 · copy8 0.09 · digit 0.08 · ascii 0.69
+    c Trăng là một tỉnh ven biển, nằm trong vùng hạ lưu Nam sông Hậu thuộc đồng bằng sông Cửu Long, Việt Nam.\nNăm 2018, Sóc Trăng là đơn vị hành chính Việt Nam đông thứ 22 về số dân, xếp thứ 38 về Tổng sản phẩm trên địa bàn (GRDP), xếp thứ 51 v
+  cửa sổ 512–512 (ký tự 131,072–131,328): BPC a 4.02 · b 4.39 · Δ +0.37 · copy8 0.00 · digit 0.00 · ascii 0.67
+    ng Tháng TámChâu Vĩnh TếChấn HưngChử Đồng TửCộng HòaCống LởCư Xá Tự DoCửu LongDân TríDuy TânDương Vân NgaĐại NghĩaĐặng LộĐặng Minh TrứĐặng Thế PhongĐặng Văn SâmĐất ThánhĐinh ĐiềnĐông HồĐông SơnĐồ SơnĐồng ĐenĐồng NaiĐồng XoàiGiải PhóngGò Cẩm
+  cửa sổ 3346–3347 (ký tự 856,576–857,088): BPC a 0.94 · b 1.12 · Δ +0.17 · copy8 0.02 · digit 0.06 · ascii 0.79
+    m 1864 cho đến năm 1871.\nTiểu sử\nWilhelm sinh vào ngày 14 tháng 11 năm 1824, là con trai của Eduard von Bonin – Thượng tướng Bộ binh và Bộ trưởng Chiến tranh Phổ về sau này.\nSau khi tốt nghiệp bằng Abitur tại Trường Trung học Chính quy (Gym
+
+Bảng đầy đủ: logs/analysis/mamba_L256_s0_vs_transformer_L256_s0_windows.csv
+Δ = transformer_L1024_s0 − mamba_L1024_s0 | 978 cửa sổ × 1024 | Δ trung bình -0.0486, trung vị -0.0263 | b thắng 65.7% cửa sổ
+
+(1) Tương quan Pearson của Δ với đặc trưng cửa sổ (âm = đặc trưng càng cao thì b càng thắng):
+    copy8      r = -0.424   (trung bình 0.095)
+    digit      r = -0.070   (trung bình 0.021)
+    ascii      r = -0.366   (trung bình 0.736)
+    upper      r = -0.204   (trung bình 0.066)
+    non_letter r = +0.090   (trung bình 0.266)
+    unk        r = -0.053   (trung bình 0.001)
+    Δ trung bình theo copy8: thấp (< trung vị) -0.0194 (n=488) | trung vị–p90 -0.0553 (n=392) | cao (≥ p90) -0.1675 (n=98)
+
+(2) Cụm cửa sổ transformer_L1024_s0 THẮNG nhiều nhất:
+  cửa sổ 794–798 (ký tự 813,056–818,176): BPC a 2.97 · b 1.88 · Δ -1.09 · copy8 0.32 · digit 0.00 · ascii 0.98
+    ai phân bố ở các vùng Cựu lục địa (gồm châu Âu và châu Á và Bắc Châu Phi trước đây), phân họ này phân biệt với các loài hươu Tân Thế giới, phân bố ở châu Mỹ (Trung Mỹ đến Nam Mỹ).\nCác loài\nTông Muntiacini\nChi Elaphodus Hươu chần (Elaphodus cephalophus)\nChi Muntiacus (Mang)\nMuntiacus atherodes Muntia
+  cửa sổ 420–421 (ký tự 430,080–432,128): BPC a 4.71 · b 4.07 · Δ -0.64 · copy8 0.20 · digit 0.00 · ascii 0.99
+    akleymennyy,\nVes' mir golodnykh i rabov !\nKipit nash razum vozmushchonnyy\nI v smertnyy boy vesti gotov.\nVes' mir nasil'ya my razrushim\nDo osnovan'ya, a zatem\nMy nash my novyy mir postroim,\nKto byl nikem tot stanet vsem!\nEto yest' nash posledniy\nI reshitel'nyy boy;\nS Internatsionalom\nVospryanet rod l
+  cửa sổ 943–944 (ký tự 965,632–967,680): BPC a 2.66 · b 2.26 · Δ -0.40 · copy8 0.22 · digit 0.00 · ascii 0.72
+    àn cánh tay hoặc trong dạng có bốn tay, ngồi toà sen.\n12 Đại nguyện12 đại nguyện của Bồ Tát Quán Thế Âm:Nguyện thứ nhất: Khi thành Bồ Tát (Quán Âm Bồ Tát đệ nhất nguyện):Danh hiệu tôi tự tại quán âm\nViên thông thanh tịnh căn trần\nNơi nào đau khổ tầm thanh cứu liền\nNam Mô Quán Thế Âm Bồ TátNguyện thứ
+  cửa sổ 871–871 (ký tự 891,904–892,928): BPC a 2.59 · b 1.97 · Δ -0.63 · copy8 0.23 · digit 0.00 · ascii 0.70
+    Tâm Đà-la-ni). Theo kinh Phạm Võng, kinh Anh Lạc thì có 52 cấp bậc của Bồ-tát (xếp từ thấp lên cao) là:\nThập Tín vị: Tín tâm, Niệm tâm, Tinh tấn tâm, Huệ tâm, Định tâm, Bất thoái tâm, Hồi hướng tâm, Hộ pháp tâm, Giới tâm và Nguyện tâm.\nThập Trụ vị: Phát tâm trụ, Trị địa tâm trụ, Tu hành tâm trụ, Sin
+  cửa sổ 939–939 (ký tự 961,536–962,560): BPC a 2.46 · b 1.90 · Δ -0.56 · copy8 0.13 · digit 0.00 · ascii 0.70
+    uán Âm\nBạch Y Quán Âm\nLiên Ngọa Quán Âm\nLang Kiến Quán Âm\nThí Dược Quán Âm\nNgư Lam Quán Âm\nĐức Vương Quán Âm\nThủy Nguyệt Quán Âm\nNhất Diệp Quán Âm\nThanh Cảnh Quán Âm\nUy Đức Quán Âm\nDiên Mạng Quán Âm\nChúng Bảo Quán Âm\nNham Hộ Quán Âm\nNăng Tĩnh Quán Âm\nA Nậu Quán Âm\nVô Úy Quán Âm\nDiệp Y Quán Âm\nLưu Ly
+  cửa sổ 81–81 (ký tự 82,944–83,968): BPC a 2.32 · b 1.80 · Δ -0.52 · copy8 0.14 · digit 0.04 · ascii 0.83
+     lửa. Các phản ứng hóa học hình thành magnetit tạo ra khí hydro trong điều kiện kỵ khí nằm sâu trong manti, rất xa với khí quyển Trái Đất. Cacbonat và sulfat cũng lần lượt bị khử bởi hydro và tạo thành metan và hydro sulfide. Hydro, metan, và hydro sulfide cung cấp các nguồn năng lượng cho các sinh 
+  cửa sổ 192–192 (ký tự 196,608–197,632): BPC a 2.24 · b 1.76 · Δ -0.47 · copy8 0.09 · digit 0.01 · ascii 0.85
+    c loài\nVespa affinis\nVespa analis\nVespa basalis\nVespa bellicosa\nVespa bicolor\n†Vespa bilineata\nVespa binghami\n†Vespa ciliata\n†Vespa cordifera\nVespa crabro\n†Vespa crabroniformis\n†Vespa dasypodia\nVespa ducalis\nVespa dybowskii\nVespa fervida\nVespa fumida\nVespa luctuosa\nVespa mandarinia\nVespa mocsaryana\n
+  cửa sổ 206–206 (ký tự 210,944–211,968): BPC a 1.93 · b 1.49 · Δ -0.44 · copy8 0.23 · digit 0.12 · ascii 0.80
+    ự nhưng không đoạt được siêu cúp là: Công an Thành phố Hồ Chí Minh, Thành phố Hồ Chí Minh, Bình Định, Hòa Phát Hà Nội, Nam Định, Hà Nội ACB, Navibank Sài Gòn, Sài Gòn Xuân Thành và Công an Hà Nội.\nNăm 2021, trận tranh Siêu cúp Quốc gia không được tổ chức do V.League 2021 và Cúp Quốc gia 2021 không t
+
+(3) Cụm cửa sổ mamba_L1024_s0 THẮNG nhiều nhất:
+  cửa sổ 116–118 (ký tự 118,784–121,856): BPC a 1.51 · b 1.63 · Δ +0.12 · copy8 0.04 · digit 0.01 · ascii 0.75
+    esia có lẽ là thuộc về loài khác. Loài này cũng phân bố tới nhiều quốc gia khác qua con đường buôn bán cá cảnh. Cá thường được nuôi làm cảnh. Hoặc được dùng để giải trí bằng cách cho cá đực chọi nhau sau khi được cách ly một thời gian dựa vào hành vi của chúng.\nĐặc điểm\nCá có chiều dài khoảng 4–7 cm
+  cửa sổ 566–567 (ký tự 579,584–581,632): BPC a 0.47 · b 0.59 · Δ +0.12 · copy8 0.05 · digit 0.04 · ascii 0.73
+    \nLịch sử hiện đại Ukraina\nChủ nghĩa dân tộc Nga ở Ukraina\nChính trị Krym<doc>HMS Hunter (H35) là một tàu khu trục lớp H được Hải quân Hoàng gia Anh Quốc chế tạo vào giữa những năm 1930. Trong cuộc Nội chiến Tây Ban Nha vào các năm 1936–1939, nó thực thi chính sách cấm vận vũ khí mà Anh và Pháp áp đặt ch
+  cửa sổ 838–839 (ký tự 858,112–860,160): BPC a 0.95 · b 1.05 · Δ +0.10 · copy8 0.10 · digit 0.04 · ascii 0.75
+    ắn súng hỏa mai số 40 ở Trier và được thăng chức Thiếu tá vào ngày 17 tháng 3 năm 1863. Trong thời kỳ động binh (für die Dauer des mobilen Verhältnisses), Bonin được thuyên chuyển vào Bộ Chỉ huy chiến tranh tại Schleswig-Holstein vào ngày 15 tháng 12 năm 1863. Tại đây, ông tham chiến chống Đan Mạch 
+  cửa sổ 476–476 (ký tự 487,424–488,448): BPC a 1.38 · b 1.56 · Δ +0.17 · copy8 0.10 · digit 0.04 · ascii 0.78
+     lớn là sông Hậu và sông Mỹ Thanh, có nguồn hải sản đáng kể bao gồm cá đáy, cá nổi và tôm. Sóc Trăng có nhiều thuận lợi trong phát triển kinh tế biển tổng hợp, thủy hải sản, nông - lâm nghiệp biển, công nghiệp hướng biển, thương cảng, cảng cá, dịch vụ cảng biển, xuất nhập khẩu, du lịch và vận tải bi
+  cửa sổ 493–493 (ký tự 504,832–505,856): BPC a 1.25 · b 1.39 · Δ +0.14 · copy8 0.07 · digit 0.08 · ascii 0.67
+    mật độ dân số đạt 300 người/km².Trong đó dân số sống tại thành thị đạt gần 388.550 người, chiếm 32,4% dân số toàn tỉnh, dân số sống tại nông thôn đạt 811.103 người, chiếm 67,6% dân số. Dân số nam đạt 597.922 người, trong khi đó nữ đạt 601.731 người. Tỷ lệ tăng tự nhiên dân số phân theo địa phương gi
+  cửa sổ 208–208 (ký tự 212,992–214,016): BPC a 1.27 · b 1.40 · Δ +0.13 · copy8 0.05 · digit 0.05 · ascii 0.77
+    \n932 – Mân vương Vương Diên Quân phục vị sau một thời gian làm đạo sĩ, tức ngày Giáp Thìn (22) tháng 3 năm Nhâm Thìn.\n1492 – Tây Ban Nha ủy nhiệm việc thám hiểm cho Cristoforo Colombo.\n1789 – Trên ban công Tòa nhà Liên bang trên Phố Wall tại thành phố New York, George Washington đọc lời tuyên thệ nh
+  cửa sổ 667–667 (ký tự 683,008–684,032): BPC a 1.37 · b 1.49 · Δ +0.11 · copy8 0.04 · digit 0.00 · ascii 0.68
+    thích sự trầm lặng, sống một mình và đi khắp núi rừng. Hổ ít tấn công người vì chúng không hiếu chiến như báo hoa mai, nhưng về bản tính thì hổ là loài vật hung hãn, có tập tính lãnh thổ cao và là động vật nguy hiểm, cho nên cũng có những con hổ liều lĩnh và những tai họa khủng khiếp đó mà hổ đã trở
+  cửa sổ 738–738 (ký tự 755,712–756,736): BPC a 1.61 · b 1.72 · Δ +0.11 · copy8 0.05 · digit 0.01 · ascii 0.72
+    quằn quại dưới nền đất khi những con hổ Bengal ra sức cào cắn cơ thể người đàn ông bằng hàm răng nhọn và bộ vuốt sắc, những con hổ xé rách quần áo của người đàn ông và thậm chí ngoạm đầu vị khách. Sau vài lần chạy trốn thất bại, ông bị một con hổ kéo vào rừng. Để xua đuổi đàn hổ, nhân viên vườn thú 
+
+Bảng đầy đủ: logs/analysis/mamba_L1024_s0_vs_transformer_L1024_s0_windows.csv
