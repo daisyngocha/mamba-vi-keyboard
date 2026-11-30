@@ -79,3 +79,70 @@ Tốc độ Mamba gần như không đổi theo L, Transformer giảm dần; hai
 | Demo bàn phím (`demo/app.py`), video 30–45 giây | Thanh Hằng | Slide 8 |
 | Chương 1, 4, 5; khung slide với hình từ `figures/` (mốc 06/12) | Ngọc Hà | `docs/slides_outline.md` |
 | (Tùy chọn) 2 lượt L256 × 400M để kiểm tra độ nhạy ngân sách | — | Chỉ nếu còn quota GPU |
+
+## 7. Kết quả mới (30/11) — làm sớm từ kế hoạch tuần 3
+
+Ba thí nghiệm tuần 3 đã xong ngày 30/11 (PR #65–#69): RQ3 trên CPU, ngoại suy độ dài, cửa sổ khó (copy8). Hình và bảng
+sinh bởi `notebooks/figures.ipynb`: `fig4_latency_vs_T_cpu1t.png`, `rq3_summary.md`, `fig5_extrapolation.png`,
+`extrapolation_table.md`, `fig6_delta_bpc_by_copy8.png`, `copy8_table.md`.
+
+### 7.1. RQ3 trên CPU 1 luồng: lợi thế của Mamba hiện rõ
+
+CPU Kaggle Intel Xeon 2,0 GHz, 1 luồng, fp32, batch 1; cặp L1024 s0; trung bình 2 lần đo (lệch ≤ 11%, phần lớn < 5%).
+ms/phím = step + 3 gợi ý (beam 5), trung vị 50 phím (`figures/rq3_summary.md`):
+
+| T | CPU Mamba | CPU Transformer | Transformer / Mamba | T4 Mamba | T4 Transformer |
+|---|---|---|---|---|---|
+| 256 | 43,1 | 95,9 | 2,2× | 32,3 | 25,3 |
+| 1.024 | 43,7 | 249 | 5,7× | 36,6 | 25,5 |
+| 4.096 | 44,8 | 808 | 18,0× | 37,1 | 20,8 |
+| 8.192 | 43,6 | 2.286 | 52,5× | 32,0 | 32,1 |
+
+- **Mamba không đổi theo T** (43–50 ms/phím; step 6,7–6,9 ms), Transformer tăng gần tuyến tính. Trên T4 cả hai phẳng
+  vì bị giới hạn bởi chi phí khởi chạy kernel (mục 4) → CPU mới phản ánh điều kiện thiết bị.
+- **Phần lớn chênh lệch nằm ở beam search**: Transformer T = 8.192 có step 36 ms nhưng gợi ý 2.249 ms, vì mỗi bước beam
+  chép KV cache dài T × 5. Đây là chi phí của cách cài đặt hiện tại; tính riêng step Transformer vẫn tăng (7,9 → 36 ms),
+  Mamba đứng yên.
+- State fp32: Mamba 0,45 MB cố định, Transformer 3 → 96 MB. Model fp32 ≈ 27,5 MB.
+- Lưu ý khi báo cáo: p90 Mamba ≈ 75 ms (trung vị 44); thời gian nạp ngữ cảnh (không tính vào ms/phím) của Mamba trên CPU
+  lâu hơn (13,3 s ở T = 8.192, so với 4,7 s) do backend torch quét tuần tự — hạn chế của cài đặt.
+
+### 7.2. Ngoại suy độ dài: Transformer hỏng khi ngữ cảnh vượt L, Mamba giữ nguyên
+
+Cặp L1024 s0, Kaggle T4 fp16; Top-k trên cùng 2.000 vị trí (`figures/extrapolation_table.md`):
+
+| l_ctx | Mamba BPC | Mamba Top-3 | Transformer BPC | Transformer Top-3 |
+|---|---|---|---|---|
+| 1.024 (= L) | 1,620 | 0,594 | 1,571 | 0,602 |
+| 2.048 | 1,609 | 0,592 | 2,689 | 0,162 |
+| 4.096 | 1,605 | 0,593 | 4,044 | 0,155 |
+
+- Transformer với RoPE không ngoại suy được: vượt L thì Top-3 rơi từ 60% xuống 16%. Mamba ổn định, BPC còn giảm nhẹ.
+- **Hệ quả cho RQ3**: trên thiết bị, Transformer bắt buộc cắt ngữ cảnh về L ký tự cuối → con số thực tế của nó trên CPU là
+  khoảng 250 ms/phím (T = 1.024), chậm hơn Mamba 5,7 lần; KV cache khi đó bị chặn ở L nhưng phải tính lại khi cửa sổ
+  trượt. Câu "bộ nhớ Transformer tăng mãi theo văn bản" trong báo cáo cần sửa cho chính xác theo ý này.
+
+### 7.3. Vì sao Transformer chính xác hơn: chép lại chuỗi lặp từ ngữ cảnh
+
+BPC từng cửa sổ test của cặp s0 (`figures/copy8_table.md`), Δ = Transformer − Mamba (âm: Transformer tốt hơn):
+
+| L | Số cửa sổ | r(Δ, copy8) | Δ copy8 thấp | Δ copy8 trung bình | Δ copy8 cao (≥ p90) |
+|---|---|---|---|---|---|
+| 256 | 3.914 | −0,44 | +0,023 | −0,007 | −0,116 |
+| 1.024 | 978 | −0,42 | −0,019 | −0,055 | −0,168 |
+
+- Giả thuyết được ủng hộ: cửa sổ càng có nhiều chuỗi 8 ký tự lặp lại, Transformer càng thắng; ở L = 256 trên đoạn ít lặp
+  Mamba còn nhỉnh hơn. Ví dụ cửa sổ Transformer thắng đậm nhất là danh sách lặp (tên loài "Muntiacus…", "Vespa…", "Cúp
+  Thaco") — `logs/analysis/hard_window_copy8.txt`.
+- Ở L = 1.024 Δ âm ở cả 3 nhóm và lớn dần theo copy8: ngữ cảnh dài có nhiều chuỗi để chép hơn, Mamba phải nén vào trạng
+  thái cố định — khớp với việc Mamba gần như không hưởng lợi từ L dài (mục 2).
+
+### 7.4. Thông điệp chính đề xuất (chốt ở họp 03/12)
+
+Với 7,2M tham số và 200 triệu ký tự huấn luyện: **Transformer chính xác hơn trong phạm vi độ dài đã huấn luyện** nhờ chép
+lại được chuỗi lặp từ ngữ cảnh; **Mamba ổn định khi văn bản vượt độ dài huấn luyện, có độ trễ và bộ nhớ không đổi** —
+trên CPU nhanh hơn Transformer 2,2× ở T = 256 và 5,7× ở T = L = 1.024. Với bàn phím chạy trên thiết bị (cần phản hồi
+dưới khoảng 100 ms), Mamba phù hợp hơn; đổi lại chấp nhận Top-3 thấp hơn khoảng 1–1,5 điểm.
+
+Việc còn lại của kế hoạch tuần 3: demo hoàn chỉnh (giữ `TypingContext`, test, video), Q16 (2 lượt L256 × 400M), báo cáo
+và slide.
