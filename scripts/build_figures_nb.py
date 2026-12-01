@@ -22,6 +22,7 @@ cells.append(md("""# figures — bảng và biểu đồ từ log huấn luyện
 | Hình 5, Bảng 6 | Ngoại suy độ dài: BPC test và Top-3 khi ngữ cảnh lúc gợi ý dài hơn L lúc huấn luyện (`evaluate.ksr --l_ctx`) | Khám phá (Mô tả bài toán 4.3) | `fig5_extrapolation.png`, `extrapolation_table.md` |
 | Hình 6, Bảng 7 | Δ BPC từng cửa sổ test theo mức lặp copy8 (`evaluate/compare_windows.py`) | Khám phá: vì sao Transformer thắng | `fig6_delta_bpc_by_copy8.png`, `copy8_table.md` |
 | Bảng 8 | Độ nhạy ngân sách huấn luyện: cặp L256 s0 ở 200M vs 400M ký tự, áp quy tắc kết luận Q16 | Khám phá, câu hỏi "Mamba chưa học đủ?" | `budget_table.md` |
+| Hình 7 | RQ1 trên tập kiểm tra: BPC test, Top-3, KSR theo L (cùng số Bảng 3) | RQ1, dùng cho slide | `fig7_rq1_test_by_L.png` |
 | Bảng 3 | BPC toàn bộ test, Top-1/Top-3 (mode a, b, gộp) và KSR từ `logs/<run>_eval.json`, so ghép cặp Mamba vs Transformer (t ghép cặp, McNemar) | RQ1 | `rq1_suggest_table.md` |
 
 **Cách chạy:** mở từ thư mục gốc repo (hoặc `notebooks/`), Run All. Trên Kaggle: clone repo như cell 2 của `train_run.ipynb` rồi chạy notebook này (không cần GPU). Có log mới merge vào `logs/` thì chạy lại là hình tự cập nhật.
@@ -728,6 +729,54 @@ else:
     md8 += "\\n\\n" + "\\n".join(lines)
     (OUT / "budget_table.md").write_text(md8, encoding="utf-8")
     display(Markdown(md8))"""))
+
+cells.append(md("""## Hình 7 — RQ1 trên tập kiểm tra: BPC test, Top-3 và KSR theo L
+
+Cùng số với Bảng 3 (chỉ 10 lượt chính, 200M ký tự). Điểm = trung bình các seed, vạch dọc = min–max (chỉ có ở L = 1.024, 3 seed). BPC ở các L khác nhau không cùng điều kiện ngữ cảnh (eval_spec mục 1) — chỉ so 2 model cùng L."""))
+
+cells.append(code("""recs = []
+for f in sorted(LOGS.glob("*_eval.json")):
+    run = f.name[: -len("_eval.json")]
+    mt = RUN_RE.match(run)
+    if not mt:
+        continue
+    e = json.loads(f.read_text(encoding="utf-8"))
+    if "bpc" not in e or "topk" not in e:
+        continue
+    recs.append({"model": mt.group(1), "L": int(mt.group(2)), "bpc": e["bpc"]["bpc"],
+                 "top3": 100 * e["topk"]["all"]["top3"], "ksr": 100 * e.get("ksr", {}).get("ksr", NAN)})
+r7 = pd.DataFrame(recs)
+if r7.empty:
+    print("Chưa có _eval.json")
+else:
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4))
+    panels = [("bpc", "BPC test (bit / ký tự) — thấp hơn là tốt hơn", 3), ("top3", "Top-3 (%), gộp a + b", 1),
+              ("ksr", "KSR — tỷ lệ phím tiết kiệm (%)", 1)]
+    xpos = {L: i for i, L in enumerate(LS)}
+    for ax, (col, title, nd) in zip(axes, panels):
+        agg = r7.groupby(["model", "L"])[col].agg(["mean", "min", "max", "count"]).reset_index()
+        for k, model in enumerate(MODELS):
+            d = agg[agg.model == model]
+            x = [xpos[L] + (k - 0.5) * 0.12 for L in d.L]
+            ax.errorbar(x, d["mean"], yerr=[d["mean"] - d["min"], d["max"] - d["mean"]], fmt="o-",
+                        color=COLOR[model], markersize=7, capsize=3, label=LABEL[model])
+            for xi, (_, rr) in zip(x, d.iterrows()):
+                up = (model == "mamba") == (col == "bpc")      # nhãn đặt phía ngoài cặp đường
+                ax.annotate(vn(rr["mean"], nd), (xi, rr["mean"]), xytext=(7, 7 if up else -9),
+                            textcoords="offset points", ha="left", va="center", fontsize=8.5, color="#333333")
+        ax.set_xticks(range(len(LS)), [vn(L) for L in LS])
+        ax.set_xlim(-0.5, len(LS) - 0.5)
+        ax.set_xlabel("L lúc huấn luyện")
+        ax.set_title(title, loc="left", fontsize=10)
+        ax.margins(y=0.3)
+        ax.yaxis.set_major_formatter(COMMA)
+    axes[0].legend(loc="lower left")
+    axes[1].text(0.99, 0.02, "trục y không bắt đầu từ 0", transform=axes[1].transAxes, ha="right", fontsize=8, color="#777777")
+    fig.suptitle("RQ1 — L = 256: ngang nhau; L ≥ 1.024: Transformer chính xác hơn (tập kiểm tra)",
+                 x=0.01, ha="left", fontsize=12)
+    fig.tight_layout()
+    fig.savefig(OUT / "fig7_rq1_test_by_L.png", bbox_inches="tight")
+    plt.show()"""))
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={
     "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},

@@ -1,18 +1,18 @@
 # Chương 4. Thực nghiệm và đánh giá
 
-> **Bản nháp 01/12.** Đánh số mục theo file Word `Mamba_BaoCao_TongHop_v1.docx` (mục 4.7 Selective Copying bỏ — không
+> **Bản nháp 01/12, bổ sung 4.3, 4.4, 4.6.1, 4.10 ngày 01/12 chiều.** Đánh số mục theo file Word `Mamba_BaoCao_TongHop_v1.docx` (mục 4.7 Selective Copying bỏ — không
 > thuộc thiết kế thực nghiệm v1; khi ghép Word đánh số lại 4.8 → 4.7, …). Số bảng, hình là tạm thời; đánh số lại khi ghép.
 > Mọi số liệu lấy từ `figures/` (sinh bởi `notebooks/figures.ipynb`) và `logs/`; không nhập tay số mới.
 >
 > | Mục | Người viết | Người review | Trạng thái |
 > |---|---|---|---|
 > | 4.1–4.2 Thiết lập, chỉ số | Ngọc Hà | Thanh Hằng | nháp 01/12 |
-> | 4.3 RQ1, 4.4 RQ2 | Thanh Hằng | Ngọc Hà | chưa viết (kết quả 400M đã có, mục 4.6.4) |
+> | 4.3 RQ1, 4.4 RQ2 | Thanh Hằng | Ngọc Hà | nháp 01/12 |
 > | 4.5 RQ3 | Tiến Dũng | Duyên Hà | nháp 01/12 |
 > | 4.6 Khám phá | Duyên Hà (4.6.2), Thu Hằng (4.6.3), Ngọc Hà (4.6.4) | chéo | nháp 01/12 |
 > | 4.8 Phân tích lỗi | Thu Hằng | Tiến Dũng | nháp 01/12 |
 > | 4.9 Demo | Thanh Hằng | Ngọc Hà | nháp 01/12, chờ ảnh chụp + video |
-> | 4.10 Thảo luận | Ngọc Hà | cả nhóm | chưa viết |
+> | 4.10 Thảo luận | Ngọc Hà | cả nhóm | nháp 01/12 |
 
 ## 4.1. Thiết lập thực nghiệm
 
@@ -95,11 +95,68 @@ BPC không ghép theo từng cửa sổ L ký tự vì các cửa sổ kề nhau
 
 ## 4.3. RQ1 – Độ chính xác gợi ý
 
-*[Thanh Hằng viết. Số liệu: Bảng 3 `figures/rq1_suggest_table.md`, Hình 1–2; tóm tắt ở `docs/results_week2.md` mục 2. Đoạn cuối về độ nhạy ngân sách huấn luyện chờ kết quả Q16.]*
+Câu hỏi: với cùng số tham số, cùng dữ liệu và cùng ngân sách huấn luyện, gợi ý của Mamba có chính xác bằng Transformer không. Mỗi lượt được chấm trên checkpoint cuối theo mục 4.2; ở L = 1.024 báo trung bình ± độ lệch chuẩn qua 3 seed.
+
+**Bảng 4.5.** Độ chính xác trên tập kiểm tra (L = 1.024: trung bình ± độ lệch chuẩn qua 3 seed) — `figures/rq1_suggest_table.md`
+
+| L | Mô hình | BPC test ↓ | Top-1 | Top-3 | Top-3 (a) | Top-3 (b) | KSR |
+|---|---|---|---|---|---|---|---|
+| 256 | Mamba | 1,6597 | 0,475 | 0,589 | 0,782 | 0,395 | 0,311 |
+| 256 | Transformer | 1,6558 | 0,481 | 0,588 | 0,781 | 0,395 | 0,323 |
+| 1.024 | Mamba | 1,6171 ± 0,0027 | 0,477 ± 0,004 | 0,592 ± 0,002 | 0,782 ± 0,003 | 0,402 ± 0,004 | 0,314 ± 0,001 |
+| 1.024 | Transformer | 1,5571 ± 0,0131 | 0,491 ± 0,005 | 0,606 ± 0,004 | 0,802 ± 0,006 | 0,410 ± 0,009 | 0,335 ± 0,003 |
+| 4.096 | Mamba | 1,6257 | 0,471 | 0,586 | 0,771 | 0,401 | 0,310 |
+| 4.096 | Transformer | 1,5557 | 0,490 | 0,602 | 0,796 | 0,408 | 0,333 |
+
+**Bảng 4.6.** So ghép cặp, Δ = Transformer − Mamba (kiểm định theo Bảng 4.4)
+
+| Cặp | Δ BPC | p | Δ Top-3 | p (McNemar) | Δ KSR | p |
+|---|---|---|---|---|---|---|
+| L256 s0 | −0,004 | 0,448 | −0,001 | 1,000 | +0,012 | 0,001 |
+| L1024 s0 | −0,049 | < 0,001 | +0,008 | 0,333 | +0,019 | < 0,001 |
+| L1024 s1 | −0,069 | < 0,001 | +0,018 | 0,021 | +0,024 | < 0,001 |
+| L1024 s2 | −0,062 | < 0,001 | +0,016 | 0,030 | +0,021 | < 0,001 |
+| L4096 s0 | −0,070 | < 0,001 | +0,016 | 0,034 | +0,023 | < 0,001 |
+
+![Hình 4.1](../../figures/fig7_rq1_test_by_L.png)
+
+**Hình 4.1.** BPC test, Top-3 và KSR theo L (vạch dọc: min–max qua 3 seed ở L = 1.024).
+
+**Ở L = 256, hai mô hình tương đương.** BPC và Top-3 không khác biệt có ý nghĩa (p = 0,45 và 1,00). Transformer tiết kiệm phím hơn một chút (KSR 32,3% so với 31,1%, p = 0,001; tốt hơn ở 33/50 đoạn). Kỳ vọng "tương đương ở ngữ cảnh ngắn" (Mô tả bài toán mục 7) đúng với BPC và Top-k.
+
+**Ở L ≥ 1.024, Transformer chính xác hơn một cách ổn định.** BPC thấp hơn 0,05–0,07 bit, KSR cao hơn khoảng 2 điểm phần trăm (p < 0,001 ở cả 4 cặp), Top-3 cao hơn khoảng 1,5 điểm (p < 0,05 ở 3/4 cặp). Ở L = 1.024, Δ cùng dấu ở cả 3 seed và lớn hơn nhiều so với dao động giữa các seed của từng mô hình (độ lệch chuẩn BPC 0,003 với Mamba, 0,013 với Transformer), nên đạt tiêu chí kết luận ở mục 4.2.
+
+**Chênh lệch nhỏ hơn khi nhìn từ phía người dùng.** 0,06 bit BPC tương ứng khoảng 1,5 điểm Top-3 và 2 điểm KSR: trên 100 phím gõ, bàn phím dùng Transformer tiết kiệm thêm khoảng 2 phím so với Mamba (33,5 so với 31,4 phím).
+
+**Chức năng (b) khó hơn nhiều so với (a)** ở cả hai mô hình: Top-3 khoảng 40% so với 78–80%, vì đoán từ tiếp theo khi chưa có chữ cái nào là bài toán mở hơn. Lợi thế của Transformer chủ yếu nằm ở chức năng (a) (+2 điểm ở L = 1.024).
+
+**Không phải do Mamba chưa học đủ.** Huấn luyện gấp đôi (400 triệu ký tự) làm khoảng cách nới rộng về phía Transformer thay vì thu hẹp (mục 4.6.4). Lý do của khoảng cách được phân tích ở mục 4.6.3: Transformer chép lại được các chuỗi lặp trong ngữ cảnh.
 
 ## 4.4. RQ2 – Chi phí huấn luyện theo độ dài ngữ cảnh
 
-*[Thanh Hằng viết. Số liệu: Bảng 2 `figures/rq2_table.md`, Hình 3 `fig3_train_speed_mem_vs_L.png`; tóm tắt ở `docs/results_week2.md` mục 3.]*
+Câu hỏi: tốc độ huấn luyện và bộ nhớ thay đổi thế nào khi độ dài chuỗi L tăng. Nhóm đo bằng `bench.py` (một bước huấn luyện đầy đủ gồm forward, backward và cập nhật tham số; 32.768 ký tự mỗi bước; trung vị 10 lần đo sau khởi động; T4, fp16) ở L từ 256 tới 16.384, và đối chiếu với thời gian huấn luyện thực tế của các lượt chính. L = 8.192 và 16.384 chỉ đo tốc độ, không huấn luyện.
+
+**Bảng 4.7.** Tốc độ huấn luyện, bộ nhớ đỉnh và thời gian thực tế theo L — `figures/rq2_table.md`
+
+| L | Transformer (ký tự/giây) | Mamba (ký tự/giây) | Mamba / Transformer | Bộ nhớ đỉnh T / M (MB) | Giờ GPU thực tế T / M |
+|---|---|---|---|---|---|
+| 256 | 138.489 | 65.623 | 0,47 | 2.728 / 2.742 | 0,43 / 0,83 |
+| 1.024 | 119.801 | 73.838 | 0,62 | 2.729 / 2.669 | 0,47 / 0,70 |
+| 4.096 | 80.813 | 79.934 | 0,99 | 2.732 / 2.662 | 0,69 / 0,72 |
+| 8.192 | 58.644 | 83.543 | 1,42 | 2.736 / 2.662 | – |
+| 16.384 | 34.415 | 84.228 | 2,45 | 2.746 / 2.662 | – |
+
+*Giờ GPU thực tế ở L = 1.024 là trung bình 3 seed.*
+
+![Hình 4.2](../../figures/fig3_train_speed_mem_vs_L.png)
+
+**Hình 4.2.** Tốc độ huấn luyện (trái) và bộ nhớ GPU đỉnh (phải) theo L.
+
+**Tốc độ của Mamba gần như không đổi theo L, của Transformer giảm dần; hai đường gặp nhau ở L ≈ 4.096.** Khi L tăng từ 256 lên 16.384, Transformer chậm đi 4 lần (138 → 34 nghìn ký tự/giây) vì phần attention tốn O(L²) phép tính; Mamba còn nhanh lên một chút (66 → 84 nghìn ký tự/giây) vì chi phí tuyến tính theo L và chuỗi dài giúp kernel quét song song tận dụng GPU tốt hơn. Vượt L = 4.096, Mamba nhanh hơn, gấp 2,45 lần ở L = 16.384. Kỳ vọng "khi L tăng, Mamba huấn luyện nhanh hơn" (Mô tả bài toán mục 7) đúng, nhưng chỉ từ L ≈ 4.096 trở lên với mô hình 7,2 triệu tham số trên T4.
+
+**Ở L ngắn, Transformer nhanh hơn gần gấp đôi.** Với chuỗi ngắn, phần attention rẻ và Transformer chủ yếu là các phép nhân ma trận lớn, rất hiệu quả trên GPU; Mamba có 8 block (gấp đôi số layer) và mỗi block gọi nhiều kernel nhỏ hơn (tích chập, quét chọn lọc), nên tốn chi phí khởi chạy kernel. Thời gian huấn luyện thực tế khớp xu hướng này: ở L = 256, Transformer mất 0,43 giờ, Mamba 0,83 giờ; ở L = 4.096, hai mô hình gần bằng nhau (0,69 và 0,72 giờ).
+
+**Bộ nhớ đỉnh gần như bằng nhau và không đổi theo L** (khoảng 2,7 GB). Hai lý do: số ký tự mỗi bước cố định (L tăng thì số chuỗi trong batch giảm), và Transformer dùng memory-efficient attention nên không lưu ma trận attention L × L. Lợi thế bộ nhớ lý thuyết của Mamba khi huấn luyện vì thế không thể hiện ở cấu hình này; bộ nhớ chỉ khác biệt rõ khi sinh gợi ý (mục 4.5).
 
 ## 4.5. RQ3 – Khả năng chạy trên thiết bị
 
@@ -160,7 +217,7 @@ Bàn phím cần phản hồi đủ nhanh để người gõ không thấy trễ
 
 ### 4.6.1. Ngữ cảnh dài có giúp gợi ý tốt hơn?
 
-*[Thanh Hằng/Ngọc Hà: 3–4 câu từ Bảng 3 — Mamba gần như không hưởng lợi khi L tăng (BPC 1,660 → 1,617 → 1,626, Top-3 và KSR không đổi), Transformer cải thiện rõ (1,656 → 1,557 → 1,556). BPC ở các L khác nhau chỉ đọc xu hướng (mục 4.2). Mục 4.6.3 giải thích vì sao.]*
+Huấn luyện với ngữ cảnh dài giúp Transformer nhưng gần như không giúp Mamba (Bảng 4.5, Hình 4.1). Khi L tăng từ 256 lên 1.024 rồi 4.096, BPC test của Transformer giảm từ 1,656 xuống 1,557 rồi 1,556, KSR tăng từ 32,3% lên 33,5%; của Mamba chỉ giảm từ 1,660 xuống 1,617 rồi tăng lại 1,626, Top-3 và KSR gần như không đổi (58,6–59,2% và 31,0–31,4%). Vì BPC ở các L khác nhau được tính với độ dài ngữ cảnh trung bình khác nhau (mục 4.2), chỉ nên đọc xu hướng; Top-3 và KSR thì cùng điều kiện ở mọi L và cho cùng kết luận. Đối với bàn phím, L = 1.024 là đủ: tăng lên 4.096 không cải thiện gợi ý ở cả hai mô hình. Mục 4.6.3 giải thích vì sao Mamba không tận dụng được ngữ cảnh dài.
 
 ### 4.6.2. Ngoại suy độ dài
 
@@ -276,7 +333,31 @@ Video demo: *[CẦN BỔ SUNG đường dẫn video 30–45 giây]*.
 
 ## 4.10. Thảo luận
 
-*[Ngọc Hà viết sau khi có kết quả Q16. Khung: (1) trả lời RQ1–RQ3 trong một đoạn; (2) đối chiếu với kỳ vọng ở Mô tả bài toán mục 7 và với bài báo Mamba (theo kịp Transformer ở 125M–1,3B tham số; nhóm ở 7,2M tham số, 200M ký tự); (3) sự đánh đổi chính xác – hiệu quả và lựa chọn cho bàn phím (Q18); (4) cách cài đặt ảnh hưởng tới kết luận RQ3 (beam search chép KV cache, backend torch trên CPU).]*
+**Trả lời ba câu hỏi nghiên cứu.**
+
+- **RQ1:** Ở ngữ cảnh ngắn (L = 256) hai mô hình chính xác ngang nhau; ở L ≥ 1.024, Transformer chính xác hơn ổn định (BPC thấp hơn 0,05–0,07 bit, Top-3 cao hơn khoảng 1,5 điểm, KSR cao hơn khoảng 2 điểm). Khoảng cách không do Mamba chưa học đủ (mục 4.6.4) mà do Transformer chép lại được chuỗi lặp trong ngữ cảnh (mục 4.6.3).
+- **RQ2:** Mamba huấn luyện với tốc độ gần như không đổi theo L, Transformer chậm dần; Mamba chỉ nhanh hơn từ L ≈ 4.096. Bộ nhớ huấn luyện như nhau ở cấu hình của nhóm.
+- **RQ3:** Mamba phù hợp hơn để chạy trên thiết bị. Trên CPU 1 luồng, độ trễ mỗi phím của Mamba không đổi (43–50 ms), của Transformer tăng theo văn bản đã gõ (96 ms → 2,3 giây); trạng thái Mamba cố định 0,45 MB. Transformer còn không dùng được ngữ cảnh dài hơn L (mục 4.6.2), nên trên thiết bị phải cắt ngữ cảnh và vẫn chậm hơn Mamba 5,7 lần ở T = 1.024.
+
+**Đối chiếu với kỳ vọng ban đầu** (Mô tả bài toán mục 7):
+
+| Kỳ vọng | Kết quả | Đánh giá |
+|---|---|---|
+| Độ chính xác tương đương ở L ngắn | Tương đương ở L = 256; Transformer hơn ở L ≥ 1.024 | Đúng một phần |
+| Khi L tăng, Mamba huấn luyện nhanh hơn và tốn ít bộ nhớ hơn | Nhanh hơn từ L ≈ 4.096; bộ nhớ như nhau | Đúng về tốc độ, chưa thể hiện về bộ nhớ |
+| Khi văn bản dài dần, độ trễ và bộ nhớ của Mamba không đổi, của Transformer tăng | Đúng trên CPU; trên GPU T4 cả hai phẳng | Đúng trong điều kiện gần thiết bị |
+
+**Đối chiếu với bài báo Mamba.** Bài báo cho thấy Mamba theo kịp Transformer++ về perplexity ở quy mô 125 triệu – 1,3 tỷ tham số, huấn luyện trên hàng tỷ token, khoảng cách càng thu hẹp khi chuỗi dài. Kết quả của nhóm ở quy mô rất nhỏ (7,2 triệu tham số, 200 triệu ký tự, mức ký tự) không lặp lại điều đó về độ chính xác. Các khác biệt có thể giải thích: quy mô mô hình và dữ liệu nhỏ hơn hàng trăm lần, nên trạng thái cố định (8 × 736 × 16 giá trị) hạn chế hơn; mô hình hóa mức ký tự với nhiều chuỗi lặp (tên riêng, danh sách trên Wikipedia) có lợi cho cơ chế chép của attention; và Transformer của nhóm là một baseline thông thường (RoPE, GELU), không phải công thức Transformer++. Ngược lại, các tính chất về hiệu quả mà bài báo nêu — chi phí tuyến tính khi huấn luyện, trạng thái cố định khi sinh, ngoại suy độ dài — đều được xác nhận.
+
+**Đánh đổi và lựa chọn cho bàn phím.** Kết quả cho thấy một sự đánh đổi, không phải một bên thắng hoàn toàn: Transformer chính xác hơn khoảng 2 phím trên 100 phím gõ, Mamba nhanh hơn nhiều lần và tốn bộ nhớ cố định khi chạy trên CPU. Với bàn phím điện thoại, nơi mỗi phím phải được phản hồi trong khoảng 100 ms trên CPU di động và văn bản có thể dài, nhóm chọn Mamba (Q18).
+
+**Ảnh hưởng của cách cài đặt tới kết luận.**
+
+- Phần lớn chênh lệch độ trễ của Transformer nằm ở beam search, vì mỗi bước chép KV cache cho 5 nhánh. Một cài đặt chia sẻ cache giữa các nhánh sẽ thu hẹp khoảng cách, nhưng không đảo chiều: riêng bước cập nhật của Transformer vẫn tăng theo văn bản đã gõ.
+- Mamba trên CPU chạy bằng backend `torch` (thuần PyTorch). Bước cập nhật một ký tự đơn giản nên không bị ảnh hưởng nhiều, nhưng nạp sẵn văn bản dài chậm hơn Transformer (quét tuần tự).
+- Trên GPU T4 với mô hình nhỏ và batch 1, độ trễ bị chi phối bởi chi phí khởi chạy kernel, nên không phản ánh xu hướng lý thuyết; đây là lý do nhóm đo thêm trên CPU (Q14).
+
+**Mối đe dọa tới tính hợp lệ.** Chỉ có 3 seed ở L = 1.024 và 1 seed ở các cấu hình khác; tập kiểm tra chỉ 107 bài viết; dữ liệu là văn bách khoa; CPU Kaggle khác CPU điện thoại; thí nghiệm ngân sách chỉ ở L = 256. Các kết luận chính dựa trên Δ cùng dấu qua 3 seed và kiểm định ghép cặp, nên ít bị ảnh hưởng bởi dao động ngẫu nhiên; con số tuyệt đối về độ trễ thì cần đo lại trên thiết bị thật.
 
 ## Tài liệu trích dẫn trong chương
 - Gu, A., & Dao, T. (2023). *Mamba: Linear-Time Sequence Modeling with Selective State Spaces*. arXiv:2312.00752.
