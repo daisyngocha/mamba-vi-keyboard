@@ -7,12 +7,12 @@
 > | Mục | Người viết | Người review | Trạng thái |
 > |---|---|---|---|
 > | 4.1–4.2 Thiết lập, chỉ số | Ngọc Hà | Thanh Hằng | nháp 01/12 |
-> | 4.3 RQ1, 4.4 RQ2 | Thanh Hằng | Ngọc Hà | chưa viết — 4.3 chờ kết quả 400M (Q16) |
+> | 4.3 RQ1, 4.4 RQ2 | Thanh Hằng | Ngọc Hà | chưa viết (kết quả 400M đã có, mục 4.6.4) |
 > | 4.5 RQ3 | Tiến Dũng | Duyên Hà | nháp 01/12 |
-> | 4.6 Khám phá | Duyên Hà (4.6.2), Thu Hằng (4.6.3) | chéo | nháp 01/12; 4.6.4 chờ 400M |
+> | 4.6 Khám phá | Duyên Hà (4.6.2), Thu Hằng (4.6.3), Ngọc Hà (4.6.4) | chéo | nháp 01/12 |
 > | 4.8 Phân tích lỗi | Thu Hằng | Tiến Dũng | nháp 01/12 |
 > | 4.9 Demo | Thanh Hằng | Ngọc Hà | nháp 01/12, chờ ảnh chụp + video |
-> | 4.10 Thảo luận | Ngọc Hà | cả nhóm | chưa viết — sau 400M |
+> | 4.10 Thảo luận | Ngọc Hà | cả nhóm | chưa viết |
 
 ## 4.1. Thiết lập thực nghiệm
 
@@ -53,10 +53,10 @@ Mọi số đo tốc độ trên GPU lấy trên cùng loại GPU (T4) và ghi t
 | `transformer_L1024_s0` / `_s1` / `_s2` | 1.024 | 0 / 1 / 2 | 200 triệu | 1,5980 / 1,5669 / 1,5807 | 0,50 / 0,45 / 0,46 |
 | `mamba_L4096_s0` | 4.096 | 0 | 200 triệu | 1,6566 | 0,72 |
 | `transformer_L4096_s0` | 4.096 | 0 | 200 triệu | 1,5527 | 0,69 |
-| `mamba_L256_s0_c400` | 256 | 0 | 400 triệu | *[CẦN BỔ SUNG — Q16]* | *[…]* |
-| `transformer_L256_s0_c400` | 256 | 0 | 400 triệu | *[CẦN BỔ SUNG — Q16]* | *[…]* |
+| `mamba_L256_s0_c400` | 256 | 0 | 400 triệu | 1,6795 | 1,51 |
+| `transformer_L256_s0_c400` | 256 | 0 | 400 triệu | 1,6288 | 0,86 |
 
-Cả 10 lượt chính chạy đủ 6.103 bước, không có NaN, không phải chạy tiếp từ checkpoint; tốc độ khi huấn luyện lệch số đo `bench.py` dưới 20% (kiểm tra sức khỏe, Bảng 1 trong `figures.ipynb`). Tổng 6,16 giờ GPU. Val BPC ở đây đo trên 20 cửa sổ val cố định, chỉ để theo dõi; số dùng để so sánh là BPC trên toàn bộ tập kiểm tra (mục 4.3).
+Cả 10 lượt chính chạy đủ 6.103 bước (2 lượt 400M: 12.207 bước), không có NaN, không phải chạy tiếp từ checkpoint; tốc độ khi huấn luyện lệch số đo `bench.py` dưới 20% (kiểm tra sức khỏe, Bảng 1 trong `figures.ipynb`). Tổng 6,16 giờ GPU cho 10 lượt chính, 8,53 giờ tính cả 2 lượt 400M. Val BPC ở đây đo trên 20 cửa sổ val cố định, chỉ để theo dõi; số dùng để so sánh là BPC trên toàn bộ tập kiểm tra (mục 4.3).
 
 ## 4.2. Chỉ số đánh giá
 
@@ -166,7 +166,7 @@ Bàn phím cần phản hồi đủ nhanh để người gõ không thấy trễ
 
 Câu hỏi: mô hình huấn luyện với ngữ cảnh L = 1.024 có dùng được ngữ cảnh dài hơn khi gợi ý không. Nhóm chấm lại cặp `L1024_s0` với `l_ctx` = 2.048 và 4.096 ký tự (`python -m evaluate.ksr --l_ctx N --skip_ksr`): cùng 2.000 vị trí, chỉ khác số ký tự mô hình được nhìn; BPC tính trên cửa sổ không chồng dài `l_ctx`.
 
-**Bảng 4.10.** Ngoại suy độ dài, cặp L1024 seed 0 — `figures/extrapolation_table.md`
+**Bảng 4.10.** Ngoại suy độ dài, cặp L1024 seed 0 — `figures/extrapolation_table.md` (bảng đầy đủ gồm cả cặp L256 × 400M ở 16×)
 
 | `l_ctx` | Mamba BPC | Mamba Top-3 (a / b) | Transformer BPC | Transformer Top-3 (a / b) |
 |---|---|---|---|---|
@@ -176,11 +176,13 @@ Câu hỏi: mô hình huấn luyện với ngữ cảnh L = 1.024 có dùng đư
 
 ![Hình 4.4](../../figures/fig5_extrapolation.png)
 
-**Hình 4.4.** BPC (trái) và Top-3 (phải) khi ngữ cảnh lúc gợi ý dài hơn L lúc huấn luyện (vạch chấm).
+**Hình 4.4.** BPC (trái) và Top-3 (phải) theo tỉ lệ ngữ cảnh khi gợi ý / L lúc huấn luyện: cặp L = 1.024 (1×, 2×, 4×) và cặp L = 256 × 400M (1×, 16×; nét chấm chỉ nối 2 điểm đo).
 
 **Transformer không ngoại suy được.** Chỉ cần ngữ cảnh dài gấp đôi L, BPC tăng từ 1,57 lên 2,69 bit và Top-3 rơi từ 60,2% xuống 16,2%; chức năng (b) gần như mất hẳn (5,2%). Mã hóa vị trí RoPE chỉ được học với các khoảng cách tới L; với vị trí và khoảng cách lớn hơn, các góc quay chưa từng gặp làm attention phân bố sai (Su và cộng sự, 2021). Nhóm không áp dụng các kỹ thuật mở rộng ngữ cảnh cho RoPE vì nằm ngoài phạm vi so sánh.
 
 **Mamba giữ nguyên, thậm chí tốt hơn nhẹ.** Top-3 dao động trong 0,2 điểm; BPC giảm nhẹ từ 1,620 xuống 1,605 do trung bình mỗi ký tự có ngữ cảnh dài hơn. Trạng thái của Mamba được cập nhật tuần tự theo cùng một quy tắc ở mọi vị trí, không phụ thuộc vị trí tuyệt đối, nên không có khái niệm "vị trí chưa từng gặp". Kết quả này cùng chiều với bài báo Mamba, nơi Mamba ngoại suy được ở tác vụ Induction Heads tới chuỗi dài gấp 4.000 lần độ dài huấn luyện, trong khi các biến thể attention thất bại ngay khi vượt quá khoảng gấp 2 (Gu & Dao, 2023). Nhóm kiểm chứng điều này trên mô hình ngôn ngữ thật, ở mức gấp 2–4 lần.
+
+**Ngoại suy tới 16 lần.** Khi chấm 2 lượt 400M (mục 4.6.4, train L = 256), nhóm chấm thêm với `l_ctx` = 4.096, tức gấp 16 lần L. Kết quả cùng chiều và rõ hơn: Transformer có BPC 4,88 và Top-3 8,0% (từ 1,60 và 61,1% ở `l_ctx` = L); Mamba có BPC giảm từ 1,627 xuống 1,575, Top-3 giữ 59,7% (từ 59,8%). Đáng chú ý, Mamba này chỉ học trên chuỗi 256 ký tự nhưng ở ngữ cảnh 4.096 có BPC thấp hơn Mamba học trên chuỗi 4.096 ký tự (1,575 so với 1,626, cùng cách chia cửa sổ). So sánh này chỉ mang tính gợi ý vì hai lượt khác ngân sách huấn luyện (400 so với 200 triệu ký tự).
 
 Hệ quả cho ứng dụng đã nêu ở mục 4.5.3: trên thiết bị, Transformer bắt buộc cắt ngữ cảnh về L, còn Mamba giữ được toàn bộ văn bản đã gõ.
 
@@ -211,7 +213,22 @@ Hạn chế: copy8 chỉ là một đặc trưng đơn giản (|r| ≈ 0,43, gi�
 
 ### 4.6.4. Độ nhạy theo ngân sách huấn luyện
 
-*[CẦN BỔ SUNG khi có kết quả 2 lượt `*_L256_s0_c400` (Q16). Quy tắc kết luận đã đặt trước: so mức giảm BPC test của từng mô hình từ 200 lên 400 triệu ký tự; Mamba giảm nhiều hơn Transformer từ 0,02 bit trở lên thì kết luận Mamba hưởng lợi từ ngân sách nhiều hơn (khoảng cách ở L ≥ 1.024 có thể thu hẹp khi huấn luyện lâu hơn); dưới mức đó thì RQ1 không nhạy ngân sách. Kèm Top-3, KSR và kiểm định ghép cặp của cặp 400M — `figures/budget_table.md` (Bảng 8 `figures.ipynb`, tự áp quy tắc). **Lưu ý khi diễn giải:** 400 triệu ký tự là khoảng 8 lượt qua cùng 50 triệu ký tự train, không phải dữ liệu mới; ở 200M, Mamba đã có val − train 0,24 bit (Transformer 0,16), nên thí nghiệm đo tác động của huấn luyện lâu hơn trên cùng dữ liệu, có thể bị giới hạn bởi khớp quá mức. Báo cáo cả val − train của lượt 400M.]*
+Câu hỏi: Transformer chính xác hơn ở L ≥ 1.024 (mục 4.3) có phải vì Mamba chưa học đủ với 200 triệu ký tự không? Lý do đặt câu hỏi: ở cuối các lượt 200M, val BPC vẫn còn giảm (Q10). Nhóm huấn luyện lại cặp L = 256, seed 0 với 400 triệu ký tự (12.207 bước, lịch learning rate kéo dài theo số bước, mọi yếu tố khác giữ nguyên) và chấm như các lượt chính. **Quy tắc kết luận đặt trước khi có số** (Q16): so mức giảm BPC test của từng mô hình từ 200 lên 400 triệu ký tự; nếu Mamba giảm nhiều hơn Transformer từ 0,02 bit trở lên thì kết luận Mamba hưởng lợi từ huấn luyện lâu hơn.
+
+**Bảng 4.13.** Cặp L = 256, seed 0 ở hai ngân sách huấn luyện — `figures/budget_table.md`
+
+| Lượt | Ký tự huấn luyện | Val BPC tốt nhất | Giảm val 1.000 bước cuối | Val − train (bit) | BPC test | Top-3 | KSR |
+|---|---|---|---|---|---|---|---|
+| Mamba | 200 triệu | 1,7151 | +0,0084 | 0,24 | 1,6597 | 0,589 | 0,311 |
+| Transformer | 200 triệu | 1,6863 | +0,0194 | 0,16 | 1,6558 | 0,588 | 0,323 |
+| Mamba | 400 triệu | 1,6795 | **−0,0038** | **0,30** | 1,6266 | 0,598 | 0,320 |
+| Transformer | 400 triệu | 1,6288 | +0,0039 | 0,19 | 1,5973 | 0,611 | 0,335 |
+
+**Cả hai mô hình đều tốt lên, nhưng Transformer tốt lên nhiều hơn.** BPC test của Mamba giảm 0,033 bit, của Transformer giảm 0,059 bit. Chênh mức giảm (Mamba − Transformer) là −0,025 bit, tức theo quy tắc đặt trước, Mamba **không** hưởng lợi từ huấn luyện lâu hơn nhiều hơn Transformer. Kết quả rơi vào chiều ngược lại: khoảng cách nới rộng về phía Transformer. Ở 200 triệu ký tự hai mô hình gần như ngang nhau (Δ BPC = −0,004, p = 0,45); ở 400 triệu ký tự Transformer tốt hơn rõ (Δ BPC = −0,029, p < 0,001; Δ KSR = +0,015, p < 0,001; Δ Top-3 = +0,013, p = 0,067).
+
+**Mamba bắt đầu khớp quá mức, Transformer thì chưa.** Ở lượt 400M, val BPC của Mamba tăng lại trong 1.000 bước cuối (thấp nhất 1,6795, cuối 1,6833) và khoảng cách val − train tăng từ 0,24 lên 0,30 bit; val BPC của Transformer vẫn còn giảm. Lưu ý: 400 triệu ký tự là khoảng 8 lượt qua cùng 50 triệu ký tự train, nên thí nghiệm đo tác động của huấn luyện lâu hơn trên cùng dữ liệu, không phải thêm dữ liệu mới.
+
+**Kết luận:** lợi thế độ chính xác của Transformer không đến từ việc Mamba chưa học đủ; với cùng dữ liệu, huấn luyện lâu hơn còn làm khoảng cách lớn hơn. Thông điệp chính (Q18) giữ nguyên. Hạn chế: chỉ 1 seed, chỉ L = 256; quy tắc ban đầu chỉ có hai nhánh (Mamba lợi hơn / không nhạy), nhóm bổ sung nhánh thứ ba "Transformer lợi hơn" khi có số và nêu rõ ở đây.
 
 ## 4.8. Phân tích lỗi
 

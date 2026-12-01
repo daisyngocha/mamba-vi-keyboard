@@ -21,16 +21,16 @@ nghiệm v1) → khi ghép, đánh số lại 4.8 → 4.7, 4.9 → 4.8, 4.10 →
 | 3.5 | Cân bằng số tham số, giao thức so sánh | `ch3_mo_hinh.md` (3.1, 3.4) | Ngọc Hà | nháp 29/11, chờ review |
 | 3.6 | Sinh gợi ý top-3 | `ch3_6_goi_y_demo.md` (3.6) | Thanh Hằng | nháp 01/12, chờ review |
 | 3.7 | Demo bàn phím | `ch3_6_goi_y_demo.md` (3.7) | Thanh Hằng | nháp 01/12, chờ review |
-| 4.1–4.2 | Thiết lập thực nghiệm, chỉ số | `ch4_thuc_nghiem.md` | Ngọc Hà | nháp 01/12; chờ 2 dòng Q16 trong Bảng 4.2 |
-| 4.3 | RQ1 – Độ chính xác | `ch4_thuc_nghiem.md` | Thanh Hằng | chưa viết; đoạn cuối chờ Q16 |
+| 4.1–4.2 | Thiết lập thực nghiệm, chỉ số | `ch4_thuc_nghiem.md` | Ngọc Hà | nháp 01/12 |
+| 4.3 | RQ1 – Độ chính xác | `ch4_thuc_nghiem.md` | Thanh Hằng | chưa viết |
 | 4.4 | RQ2 – Chi phí huấn luyện | `ch4_thuc_nghiem.md` | Thanh Hằng | chưa viết |
 | 4.5 | RQ3 – Chạy trên thiết bị | `ch4_thuc_nghiem.md` | Tiến Dũng | nháp 01/12, chờ review |
-| 4.6 | Khám phá: 4.6.1 ngữ cảnh dài · 4.6.2 ngoại suy · 4.6.3 copy8 · 4.6.4 ngân sách | `ch4_thuc_nghiem.md` | Thanh Hằng · Duyên Hà · Thu Hằng · Ngọc Hà | 4.6.2, 4.6.3 nháp 01/12; 4.6.1 chưa viết; 4.6.4 chờ Q16 |
+| 4.6 | Khám phá: 4.6.1 ngữ cảnh dài · 4.6.2 ngoại suy · 4.6.3 copy8 · 4.6.4 ngân sách | `ch4_thuc_nghiem.md` | Thanh Hằng · Duyên Hà · Thu Hằng · Ngọc Hà | 4.6.2–4.6.4 nháp 01/12; 4.6.1 chưa viết |
 | ~~4.7~~ | ~~Selective Copying~~ | bỏ | — | — |
 | 4.8 | Phân tích lỗi | `ch4_thuc_nghiem.md` | Thu Hằng | nháp 01/12, chờ review |
 | 4.9 | Demo | `ch4_thuc_nghiem.md` | Thanh Hằng | nháp 01/12; chờ ảnh chụp, video, đo lại trên máy demo |
-| 4.10 | Thảo luận | `ch4_thuc_nghiem.md` | Ngọc Hà | chưa viết; sau Q16 |
-| Chương 5 | Kết luận, hạn chế, hướng phát triển | `ch5_ket_luan.md` | Ngọc Hà | chưa viết; sau Q16 |
+| 4.10 | Thảo luận | `ch4_thuc_nghiem.md` | Ngọc Hà | chưa viết |
+| Chương 5 | Kết luận, hạn chế, hướng phát triển | `ch5_ket_luan.md` | Ngọc Hà | chưa viết |
 
 **Quy ước:** ai sửa `ch4_thuc_nghiem.md` thì chỉ sửa mục của mình (bảng đầu file ghi người viết từng mục) để tránh xung
 đột khi merge. Chỗ còn thiếu đánh dấu `*[CẦN BỔ SUNG …]*`.

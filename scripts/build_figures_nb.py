@@ -513,9 +513,10 @@ cells.append(md("""## Hình 5, Bảng 6 — Ngoại suy độ dài: ngữ cảnh
 Từ các khóa `bpc_ctx<N>`, `topk_ctx<N>` trong `logs/<run>_eval.json` (`python -m evaluate.ksr --run <run> --l_ctx N --skip_ksr`). Dòng `l_ctx = L` là kết quả chính của lượt đó (Bảng 3). BPC ở mỗi `l_ctx` tính trên cửa sổ không chồng dài `l_ctx` nên số cửa sổ khác nhau; Top-k dùng cùng 2.000 vị trí, chỉ khác số ký tự model được nhìn."""))
 
 cells.append(code("""rows = []
+EXT_RE = re.compile(r"^(mamba|transformer)_L(\\d+)_s(\\d+)(?:_c(\\d+))?$")   # gồm cả lượt ngân sách khác (Q16)
 for f in sorted(LOGS.glob("*_eval.json")):
     run = f.name[: -len("_eval.json")]
-    mt = RUN_RE.match(run)
+    mt = EXT_RE.match(run)
     if not mt:
         continue
     e = json.loads(f.read_text(encoding="utf-8"))
@@ -525,7 +526,7 @@ for f in sorted(LOGS.glob("*_eval.json")):
     L = int(mt.group(2))
     for c, sfx in [(L, "")] + [(c, f"_ctx{c}") for c in ctxs]:
         t, b = e.get("topk" + sfx, {}), e.get("bpc" + sfx, {})
-        rows.append({"run": run, "model": mt.group(1), "L": L, "l_ctx": c, "bpc": b.get("bpc"),
+        rows.append({"run": run, "model": mt.group(1), "L": L, "budget": f"{mt.group(4) or 200}M", "l_ctx": c, "bpc": b.get("bpc"),
                      "top1": t.get("all", {}).get("top1"), "top3": t.get("all", {}).get("top3"),
                      "top3_a": t.get("a", {}).get("top3"), "top3_b": t.get("b", {}).get("top3")})
 ext = pd.DataFrame(rows)
@@ -533,32 +534,41 @@ if ext.empty:
     print("Chưa có kết quả ngoại suy (khóa topk_ctx* trong _eval.json)")
 else:
     ext = ext.sort_values(["L", "model", "l_ctx"])
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4))
+    ext["ratio"] = ext.l_ctx / ext.L
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 4.2))
+    ends1, ends2 = [], []
     for run, d in ext.groupby("run"):
+        d = d.sort_values("ratio")
         m, L = d.model.iloc[0], d.L.iloc[0]
-        lab = f"{LABEL[m]} (train L = {vn(L)})"
-        a1.plot(d.l_ctx, d.bpc, "o-", color=COLOR[m], markersize=6, label=lab)
-        a2.plot(d.l_ctx, 100 * d.top3, "o-", color=COLOR[m], markersize=6, label=lab)
-        for a, col, nd, mul, unit in [(a1, "bpc", 3, 1, ""), (a2, "top3", 1, 100, "%")]:
-            last = d.iloc[-1]
-            a.annotate(vn(mul * last[col], nd) + unit, (last.l_ctx, mul * last[col]), xytext=(6, 0),
-                       textcoords="offset points", va="center", fontsize=9, color="#333333")
+        lab = f"{LABEL[m]}: train L = {vn(L)}, {d.budget.iloc[0]} ký tự"
+        # chỉ nối các điểm đo liền kề (1×, 2×, 4×); điểm xa (16×) nối bằng nét chấm mảnh để không gợi ý có điểm đo ở giữa
+        style = dict(color=COLOR[m], markersize=7, marker="o" if L == 1024 else "s")
+        dense = d.ratio.diff().dropna().max() <= 2 if len(d) > 1 else True
+        for a, y in [(a1, d.bpc), (a2, 100 * d.top3)]:
+            a.plot(d.ratio, y, ls="-" if dense else ":", lw=2 if dense else 1.2, label=lab, **style)
+        last = d.iloc[-1]
+        ends1.append((last.ratio, last.bpc, vn(last.bpc, 2)))
+        ends2.append((last.ratio, 100 * last.top3, f"{vn(100 * last.top3, 0)}%"))
+    a1.set_ylim(1, ext.bpc.max() * 1.12)
+    a2.set_ylim(0, 105)
+    end_labels(a1, ends1, min_gap=a1.get_ylim()[1] * 0.05)
+    end_labels(a2, ends2, min_gap=5)
+    ticks = sorted(ext.ratio.unique())
     for a in (a1, a2):
-        for L in sorted(ext.L.unique()):
-            a.axvline(L, color="#999999", ls=":", lw=1)
+        a.axvline(1, color="#999999", ls=":", lw=1)
         a.set_xscale("log", base=2)
-        ticks = sorted(ext.l_ctx.unique())
-        a.set_xticks(ticks, [vn(t) for t in ticks])
+        a.set_xticks(ticks, [f"{vn(t)}×" for t in ticks])
         a.minorticks_off()
-        a.set_xlabel("Số ký tự ngữ cảnh khi gợi ý l_ctx (thang log; vạch chấm = L lúc huấn luyện)")
-        a.legend()
+        a.set_xlim(0.85, max(ticks) * 1.6)
+        a.set_xlabel("Ngữ cảnh khi gợi ý / L lúc huấn luyện (thang log; vạch chấm = 1×)")
     a1.set_ylabel("BPC test (bit / ký tự)")
     a1.yaxis.set_major_formatter(COMMA)
     a1.set_title("BPC test (thấp hơn là tốt hơn)", loc="left")
+    a1.legend(loc="upper left", fontsize=8.5)
     a2.set_ylabel("Top-3 (%), gộp chức năng a + b")
-    a2.set_ylim(0, 100)
     a2.set_title("Độ chính xác gợi ý Top-3", loc="left")
-    fig.suptitle("Ngoại suy độ dài — Transformer (RoPE) hỏng khi ngữ cảnh vượt L; Mamba giữ nguyên",
+    a2.legend(loc="upper right", fontsize=8.5)
+    fig.suptitle("Ngoại suy độ dài — Transformer (RoPE) hỏng ngay khi ngữ cảnh vượt L; Mamba giữ nguyên tới 16×",
                  x=0.01, ha="left", fontsize=12)
     fig.tight_layout()
     fig.savefig(OUT / "fig5_extrapolation.png", bbox_inches="tight")
@@ -647,6 +657,18 @@ def load_summary(run):
     p = LOGS / f"{run}_summary.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
+def train_health(run):
+    # như Bảng 1: val − train ≈ 200 bước cuối; mức giảm val BPC ≈ 1.000 bước cuối (âm = val đang tăng lại)
+    p = LOGS / f"{run}.csv"
+    if not p.exists():
+        return NAN, NAN
+    log = pd.read_csv(p)
+    val = log.dropna(subset=["val_bpc"])
+    end = log.step.max() - 203
+    gap = val[val.step >= end].val_bpc.mean() - log[log.step >= end].train_loss.mean() / math.log(2)
+    tail = val[val.step >= val.step.max() - 1103]
+    return gap, tail.val_bpc.iloc[0] - tail.val_bpc.iloc[-1]
+
 rows8, bpc = [], {}
 for budget, sfx in BUDGETS:
     for m in MODELS:
@@ -656,8 +678,10 @@ for budget, sfx in BUDGETS:
             continue
         bpc[(m, budget)] = (e or {}).get("bpc", {}).get("bpc", NAN)
         t, k = (e or {}).get("topk"), (e or {}).get("ksr", {})
+        gap, drop = train_health(run)
         rows8.append({"Lượt": run, "Ngân sách": budget, "Bước": (s or {}).get("steps", NAN),
                       "Val BPC tốt nhất": (s or {}).get("best_val_bpc", NAN),
+                      "Giảm val 1.000 bước cuối": drop, "Val − train": gap,
                       "Giờ GPU": (s or {}).get("train_time_s", NAN) / 3600 if s else NAN,
                       "BPC test": bpc[(m, budget)], "Top-1": t["all"]["top1"] if t else NAN,
                       "Top-3": t["all"]["top3"] if t else NAN, "KSR": k.get("ksr", NAN)})
@@ -679,6 +703,8 @@ else:
     for c, nd in [("Val BPC tốt nhất", 4), ("Giờ GPU", 2), ("BPC test", 4), ("Top-1", 3), ("Top-3", 3), ("KSR", 3)]:
         fmt[c] = [("" if pd.isna(v) else (f"{v:+.{nd}f}" if str(n).startswith("Δ") else f"{v:.{nd}f}").replace(".", ","))
                   for v, n in zip(t8[c], t8["Lượt"])]
+    fmt["Giảm val 1.000 bước cuối"] = ["" if pd.isna(v) else f"{v:+.4f}".replace(".", ",") for v in t8["Giảm val 1.000 bước cuối"]]
+    fmt["Val − train"] = ["" if pd.isna(v) else f"{v:.2f}".replace(".", ",") for v in t8["Val − train"]]
     fmt["Bước"] = ["" if pd.isna(v) else vn(v) for v in t8["Bước"]]
     for c in ["p BPC", "p KSR", "p Top-3"]:
         if c in fmt:
@@ -691,8 +717,13 @@ else:
         lines.append("- Chưa đủ BPC test của cả 4 lượt để áp quy tắc Q16 (chạy eval_run cho lượt _c400)")
     else:
         diff = gain["mamba"] - gain["transformer"]
-        verdict = ("**Mamba hưởng lợi từ ngân sách nhiều hơn** — ghi là hạn chế, sửa thông điệp Q18"
-                   if diff >= Q16_THRESHOLD else "**RQ1 không nhạy ngân sách** — giữ thông điệp Q18")
+        if diff >= Q16_THRESHOLD:
+            verdict = "**Mamba hưởng lợi từ ngân sách nhiều hơn** — ghi là hạn chế, sửa thông điệp Q18"
+        elif diff <= -Q16_THRESHOLD:
+            verdict = ("**Transformer hưởng lợi nhiều hơn** — khoảng cách nới rộng về phía Transformer; Transformer thắng "
+                       "không phải vì Mamba chưa học đủ → giữ thông điệp Q18")
+        else:
+            verdict = "**Không nhạy ngân sách** (hai model giảm như nhau) — giữ thông điệp Q18"
         lines.append(f"- Chênh mức giảm (Mamba − Transformer) = {vn(diff, 4)} bit, ngưỡng Q16 = {vn(Q16_THRESHOLD, 2)} → {verdict}")
     md8 += "\\n\\n" + "\\n".join(lines)
     (OUT / "budget_table.md").write_text(md8, encoding="utf-8")

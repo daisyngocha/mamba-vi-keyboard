@@ -146,3 +146,11 @@ dưới khoảng 100 ms), Mamba phù hợp hơn; đổi lại chấp nhận Top-
 
 Việc còn lại của kế hoạch tuần 3: demo hoàn chỉnh (giữ `TypingContext`, test, video), Q16 (2 lượt L256 × 400M), báo cáo
 và slide.
+
+## 8. Độ nhạy ngân sách huấn luyện (Q16, 01/12)
+
+Cặp L = 256, seed 0 huấn luyện lại với 400 triệu ký tự (`figures/budget_table.md`, Bảng 8; báo cáo mục 4.6.4).
+BPC test giảm: Mamba 0,033, Transformer 0,059 bit → theo quy tắc đặt trước, Mamba **không** hưởng lợi hơn từ huấn luyện
+lâu hơn; khoảng cách nới rộng về phía Transformer (Δ BPC −0,004, p = 0,45 ở 200M → −0,029, p < 0,001 ở 400M; KSR
++0,015, p < 0,001). Mamba 400M bắt đầu khớp quá mức (val tăng lại ở 1.000 bước cuối, val − train 0,30 bit). Kèm theo:
+ở `l_ctx` = 16 × L, Mamba giữ Top-3 59,7%, Transformer còn 8,0%. **Thông điệp chính Q18 giữ nguyên** (Q19).
