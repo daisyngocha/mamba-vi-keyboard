@@ -29,7 +29,7 @@ Nguyên tắc cho mọi slide kết quả:
 | 14 | Transformer không dùng được ngữ cảnh dài hơn lúc huấn luyện, Mamba thì được | Duyên Hà | Vượt L: Top-3 Transformer 60% → 16% (8% ở 16×), Mamba giữ ~59%; RoPE gặp vị trí chưa học; hệ quả: trên máy Transformer phải cắt ngữ cảnh → chậm hơn Mamba 5,7 lần ở 1.024 ký tự | Hình 5 | 2 |
 | 15 | Vì sao Transformer chính xác hơn: nó chép lại được chuỗi lặp | Thu Hằng | Δ BPC tương quan với mức lặp copy8 (r ≈ −0,43); 10% đoạn lặp nhiều nhất: Transformer hơn 0,12–0,17 bit; lỗi dấu, hoa thường < 1,5% ca sai, ~1/4 ca sai là tên riêng | Hình 6, Bảng 4.12 | 2 |
 | 16 | Huấn luyện gấp đôi không thu hẹp khoảng cách — Mamba không phải "chưa học đủ" | Ngọc Hà | 400M ký tự: BPC Mamba giảm 0,033, Transformer 0,059 bit; quy tắc kết luận đặt trước khi có số; Mamba bắt đầu khớp quá mức (val tăng lại) | Bảng 8 | 1,5 |
-| 17 | Demo: bàn phím chạy hai mô hình song song trên CPU | Ngọc Hà | Video 30–45 giây: câu ngắn hai bên như nhau; dán đoạn ~4.000 ký tự → Transformer ~300 ms/phím, Mamba ~25–45 ms; gợi ý khớp hàm chấm điểm | Video | 2 |
+| 17 | Demo: bàn phím chạy hai mô hình song song trên CPU | Ngọc Hà | Video 30–45 giây: câu ngắn hai bên như nhau; dán đoạn ~4.000 ký tự → Transformer ~360 ms/phím, Mamba ~35 ms (Bảng 4.14; lần dán Mamba mất ~3,6 s); gợi ý khớp hàm chấm điểm | Video | 2 |
 | 18 | Kết luận: đánh đổi chính xác – hiệu quả; Mamba hợp hơn cho bàn phím trên máy | Ngọc Hà | Transformer chính xác hơn ~1,5 điểm Top-3 trong độ dài đã học; Mamba nhanh, bộ nhớ cố định, ổn định với văn bản dài; hạn chế: Wikipedia, quy mô nhỏ, CPU Kaggle; hướng mở: dữ liệu hội thoại, mô hình lai, đo trên điện thoại | — | 1,5 |
 | | **Tổng** | | | | **≈ 29** |
 
