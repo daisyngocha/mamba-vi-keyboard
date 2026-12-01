@@ -12,7 +12,7 @@ Nguyên tắc cho mọi slide kết quả:
 |---|---|---|---|---|---|
 | 1 | Mở đầu, nhắc Mamba trong 1 slide, bài toán bàn phím, RQ1–RQ3 | 4 | 3 | TN | — |
 | 2 | Dữ liệu: Wikipedia vi, lọc, NFC, giữ chữ hoa, chia theo bài, từ vựng, tập mô phỏng gõ phím | 3 | 2 | DL | `meta.json`, ghi chú dữ liệu |
-| 3 | Hai model và giao thức công bằng: cùng tham số (≈ 8M), cùng phần dùng chung, batch theo ký tự, cùng số ký tự huấn luyện | 4 | 3 | MB + TF | `configs/`, `num_params()` |
+| 3 | Hai model và giao thức công bằng: cùng tham số (≈ 7,2M), cùng phần dùng chung, batch theo ký tự, cùng số ký tự huấn luyện | 4 | 3 | MB + TF | `configs/`, `num_params()` |
 | 4 | RQ1 — Độ chính xác: BPC test, Top-1/Top-3 (a)/(b), KSR | 5 | 3 | ĐG | `logs/*_eval.json` |
 | 5 | RQ2 — Huấn luyện theo L: ký tự/giây, thời gian, bộ nhớ đỉnh, điểm OOM | 5 | 2 | ĐG (+ MB, TF) | `logs/*.csv`, `logs/bench_*.csv` |
 | 6 | RQ3 — Chạy trên thiết bị: độ trễ gợi ý và bộ nhớ theo độ dài văn bản đã gõ (256 -> 8.192), kích thước model | 4 | 2 | ĐG | `logs/latency_*.csv` |
