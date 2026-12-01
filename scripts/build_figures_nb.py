@@ -21,6 +21,7 @@ cells.append(md("""# figures — bảng và biểu đồ từ log huấn luyện
 | Bảng 5b | Tóm tắt RQ3: ms/phím của 2 model trên T4 và CPU 1 luồng, tỉ lệ Transformer / Mamba | RQ3 | `rq3_summary.md` |
 | Hình 5, Bảng 6 | Ngoại suy độ dài: BPC test và Top-3 khi ngữ cảnh lúc gợi ý dài hơn L lúc huấn luyện (`evaluate.ksr --l_ctx`) | Khám phá (Mô tả bài toán 4.3) | `fig5_extrapolation.png`, `extrapolation_table.md` |
 | Hình 6, Bảng 7 | Δ BPC từng cửa sổ test theo mức lặp copy8 (`evaluate/compare_windows.py`) | Khám phá: vì sao Transformer thắng | `fig6_delta_bpc_by_copy8.png`, `copy8_table.md` |
+| Bảng 8 | Độ nhạy ngân sách huấn luyện: cặp L256 s0 ở 200M vs 400M ký tự, áp quy tắc kết luận Q16 | Khám phá, câu hỏi "Mamba chưa học đủ?" | `budget_table.md` |
 | Bảng 3 | BPC toàn bộ test, Top-1/Top-3 (mode a, b, gộp) và KSR từ `logs/<run>_eval.json`, so ghép cặp Mamba vs Transformer (t ghép cặp, McNemar) | RQ1 | `rq1_suggest_table.md` |
 
 **Cách chạy:** mở từ thư mục gốc repo (hoặc `notebooks/`), Run All. Trên Kaggle: clone repo như cell 2 của `train_run.ipynb` rồi chạy notebook này (không cần GPU). Có log mới merge vào `logs/` thì chạy lại là hình tự cập nhật.
@@ -634,6 +635,68 @@ else:
         fmt[c] = [vn(v, 3) for v in t7[c]]
     (OUT / "copy8_table.md").write_text(fmt.to_markdown(index=False, disable_numparse=True), encoding="utf-8")
     display(Markdown(fmt.to_markdown(index=False, disable_numparse=True)))"""))
+
+cells.append(md("""## Bảng 8 — Độ nhạy theo ngân sách huấn luyện: L = 256, seed 0, 200 triệu vs 400 triệu ký tự (Q16)
+
+Cặp lượt `<model>_L256_s0` (200M) và `<model>_L256_s0_c400` (400M, cùng cấu hình, lịch lr kéo theo số bước). Chỉ số như Bảng 3. **Giảm BPC** = BPC test 200M − 400M của từng model. **Quy tắc kết luận đặt trước khi có số** (`docs/decisions.md` Q16): Mamba giảm nhiều hơn Transformer từ 0,02 bit trở lên → Mamba hưởng lợi từ ngân sách nhiều hơn (khoảng cách ở L ≥ 1.024 có thể thu hẹp khi huấn luyện lâu hơn); dưới mức đó → RQ1 không nhạy ngân sách. Dòng Δ: so ghép cặp Transformer − Mamba ở cùng ngân sách, kiểm định như Bảng 3. Lượt 400M chưa có log thì bỏ qua."""))
+
+cells.append(code("""BUDGETS = [("200M", ""), ("400M", "_c400")]
+Q16_THRESHOLD = 0.02
+
+def load_summary(run):
+    p = LOGS / f"{run}_summary.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+rows8, bpc = [], {}
+for budget, sfx in BUDGETS:
+    for m in MODELS:
+        run = f"{m}_L256_s0{sfx}"
+        e, s = load_eval(run), load_summary(run)
+        if e is None and s is None:
+            continue
+        bpc[(m, budget)] = (e or {}).get("bpc", {}).get("bpc", NAN)
+        t, k = (e or {}).get("topk"), (e or {}).get("ksr", {})
+        rows8.append({"Lượt": run, "Ngân sách": budget, "Bước": (s or {}).get("steps", NAN),
+                      "Val BPC tốt nhất": (s or {}).get("best_val_bpc", NAN),
+                      "Giờ GPU": (s or {}).get("train_time_s", NAN) / 3600 if s else NAN,
+                      "BPC test": bpc[(m, budget)], "Top-1": t["all"]["top1"] if t else NAN,
+                      "Top-3": t["all"]["top3"] if t else NAN, "KSR": k.get("ksr", NAN)})
+    rm, rt = f"mamba_L256_s0{sfx}", f"transformer_L256_s0{sfx}"
+    em, et = load_eval(rm), load_eval(rt)
+    if em and et and sfx:                       # Δ ở 200M đã có trong Bảng 3
+        rows8.append({"Lượt": f"Δ (T − M) {budget}", "Ngân sách": budget,
+                      "BPC test": et["bpc"]["bpc"] - em["bpc"]["bpc"],
+                      "Top-1": et["topk"]["all"]["top1"] - em["topk"]["all"]["top1"],
+                      "Top-3": et["topk"]["all"]["top3"] - em["topk"]["all"]["top3"],
+                      "KSR": et["ksr"]["ksr"] - em["ksr"]["ksr"], "p BPC": p_bpc(em, et), "p KSR": p_ksr(em, et),
+                      "p Top-3": mcnemar(rm, rt, "hit3")})
+
+if not any(r["Ngân sách"] == "400M" for r in rows8):
+    print("Chưa có log lượt _c400 (logs/<model>_L256_s0_c400_summary.json / _eval.json) — chạy train_run + eval_run theo Q16")
+else:
+    t8 = pd.DataFrame(rows8)
+    fmt = t8.copy()
+    for c, nd in [("Val BPC tốt nhất", 4), ("Giờ GPU", 2), ("BPC test", 4), ("Top-1", 3), ("Top-3", 3), ("KSR", 3)]:
+        fmt[c] = [("" if pd.isna(v) else (f"{v:+.{nd}f}" if str(n).startswith("Δ") else f"{v:.{nd}f}").replace(".", ","))
+                  for v, n in zip(t8[c], t8["Lượt"])]
+    fmt["Bước"] = ["" if pd.isna(v) else vn(v) for v in t8["Bước"]]
+    for c in ["p BPC", "p KSR", "p Top-3"]:
+        if c in fmt:
+            fmt[c] = ["" if pd.isna(v) else ("<0,001" if v < 0.001 else f"{v:.3f}".replace(".", ",")) for v in t8[c]]
+    md8 = fmt.fillna("").to_markdown(index=False, disable_numparse=True)
+
+    gain = {m: bpc.get((m, "200M"), NAN) - bpc.get((m, "400M"), NAN) for m in MODELS}
+    lines = [f"- Giảm BPC test khi tăng 200M → 400M: Mamba {vn(gain['mamba'], 4)} bit, Transformer {vn(gain['transformer'], 4)} bit"]
+    if any(math.isnan(v) for v in gain.values()):
+        lines.append("- Chưa đủ BPC test của cả 4 lượt để áp quy tắc Q16 (chạy eval_run cho lượt _c400)")
+    else:
+        diff = gain["mamba"] - gain["transformer"]
+        verdict = ("**Mamba hưởng lợi từ ngân sách nhiều hơn** — ghi là hạn chế, sửa thông điệp Q18"
+                   if diff >= Q16_THRESHOLD else "**RQ1 không nhạy ngân sách** — giữ thông điệp Q18")
+        lines.append(f"- Chênh mức giảm (Mamba − Transformer) = {vn(diff, 4)} bit, ngưỡng Q16 = {vn(Q16_THRESHOLD, 2)} → {verdict}")
+    md8 += "\\n\\n" + "\\n".join(lines)
+    (OUT / "budget_table.md").write_text(md8, encoding="utf-8")
+    display(Markdown(md8))"""))
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={
     "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
