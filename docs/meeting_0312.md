@@ -16,7 +16,7 @@ Chủ trì: TN (Lê Thị Ngọc Hà). Tài liệu đi kèm: `docs/results_week2
 |---|---|---|---|
 | 1 | Tình trạng: tuần 2 đóng, việc tuần 3 đã làm sớm | 5 | TN |
 | 2 | Bốn kết quả mới (CPU, ngoại suy, copy8, 400M) và thông điệp chính | 10 | TN |
-| 3 | Quyết định đã chốt Q15–Q19; khóa số liệu `results-v1` | 5 | TN |
+| 3 | Quyết định đã chốt Q15–Q21; khóa số liệu `results-v1`, `results-v1.1` | 5 | TN |
 | 4 | Giải thích chéo kết quả | 15 | Cả nhóm |
 | 5 | Bản nháp báo cáo, khung slide, Q&A: mỗi người nhận phần của mình | 10 | TN |
 | 6 | Demo trực tiếp | 5 | TN |
@@ -34,7 +34,7 @@ Chủ trì: TN (Lê Thị Ngọc Hà). Tài liệu đi kèm: `docs/results_week2
 | Cửa sổ khó (copy8) | Xong | Bảng 7, Hình 6; PR #68 |
 | Demo bàn phím (2 mô hình, CPU, giữ ngữ cảnh khi gõ) | Xong; video 46 giây, số đo theo video (Q20) | PR #69, #72, #79; `demo/demo_mamba_transformer_45s.mp4` |
 | Độ nhạy ngân sách 2 lượt L256 × 400M (Q16) | Xong — Q19 | Bảng 8, Hình 5; PR #75, #76 |
-| Khóa số liệu (Q17) | Tag `results-v1` trên commit `9b4002f` | `docs/decisions.md` Q17 |
+| Khóa số liệu (Q17, Q21) | Tag `results-v1` trên commit `9b4002f`; `results-v1.1` trên commit `67d52f6` (thêm Hình 7, số demo theo video) | `docs/decisions.md` Q17, Q21 |
 | Nháp báo cáo | Đủ mọi mục (Chương 1, 3.1–3.7, 4.1–4.10, Chương 5), Ngọc Hà đang review | `docs/report/`; PR #73, #76, #77 |
 | Slide, Q&A | Khung slide draft; ý chính từng slide theo người; câu trả lời Q&A nháp | Artifact khung slide; `docs/slides_outline.md`; PR #77 |
 

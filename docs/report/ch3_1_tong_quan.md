@@ -39,4 +39,4 @@ configs/*.yaml ──► train.py ──► checkpoint ──► evaluate/ ─�
 - Mọi quyết định kỹ thuật (backend Mamba, fp16, số ký tự huấn luyện, cách kiểm định, …) được ghi kèm lý do vào `docs/decisions.md` (Q1–Q19).
 - Định nghĩa chỉ số được chốt trong `docs/eval_spec.md` trước khi chấm.
 - Bộ kiểm thử tự động (`tests/`, hơn 100 test chạy được trên CPU) kiểm tra từng thành phần: tính nhân quả, sinh từng bước khớp chạy cả chuỗi, chạy tiếp từ checkpoint cho đúng kết quả, beam search khớp vét cạn, demo khớp hàm chấm điểm.
-- Số liệu được khóa bằng tag `results-v1` trước khi viết báo cáo và slide (Q17).
+- Số liệu được khóa bằng tag `results-v1` trước khi viết báo cáo và slide (Q17); tag `results-v1.1` bổ sung Hình 7 và số đo demo, không đổi số thực nghiệm (Q21).
