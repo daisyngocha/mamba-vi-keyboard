@@ -28,7 +28,7 @@ nghiệm v1) → khi ghép, đánh số lại 4.8 → 4.7, 4.9 → 4.8, 4.10 →
 | 4.6 | Khám phá: 4.6.1 ngữ cảnh dài · 4.6.2 ngoại suy · 4.6.3 copy8 · 4.6.4 ngân sách | `ch4_thuc_nghiem.md` | Thanh Hằng · Duyên Hà · Thu Hằng · Ngọc Hà | nháp 01/12 |
 | ~~4.7~~ | ~~Selective Copying~~ | bỏ | — | — |
 | 4.8 | Phân tích lỗi | `ch4_thuc_nghiem.md` | Thu Hằng | nháp 01/12, chờ review |
-| 4.9 | Demo | `ch4_thuc_nghiem.md` | Thanh Hằng | nháp 01/12; chờ ảnh chụp, video, đo lại trên máy demo |
+| 4.9 | Demo | `ch4_thuc_nghiem.md` | Thanh Hằng | nháp 01/12; video, Hình 4.6, Bảng 4.14 theo số video (Q20); chờ cấu hình laptop ở Bảng 4.1 |
 | 4.10 | Thảo luận | `ch4_thuc_nghiem.md` | Ngọc Hà | nháp 01/12 |
 | Chương 5 | Kết luận, hạn chế, hướng phát triển | `ch5_ket_luan.md` | Ngọc Hà | nháp 01/12 |
 

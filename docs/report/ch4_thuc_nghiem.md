@@ -11,7 +11,7 @@
 > | 4.5 RQ3 | Tiến Dũng | Duyên Hà | nháp 01/12 |
 > | 4.6 Khám phá | Duyên Hà (4.6.2), Thu Hằng (4.6.3), Ngọc Hà (4.6.4) | chéo | nháp 01/12 |
 > | 4.8 Phân tích lỗi | Thu Hằng | Tiến Dũng | nháp 01/12 |
-> | 4.9 Demo | Thanh Hằng | Ngọc Hà | nháp 01/12, chờ ảnh chụp + video |
+> | 4.9 Demo | Thanh Hằng | Ngọc Hà | nháp 01/12; số đo, Hình 4.6 lấy từ video demo (Q20); chờ bổ sung cấu hình laptop ở Bảng 4.1 |
 > | 4.10 Thảo luận | Ngọc Hà | cả nhóm | nháp 01/12 |
 
 ## 4.1. Thiết lập thực nghiệm
@@ -22,9 +22,9 @@
 
 | Hạng mục | Huấn luyện, đánh giá chất lượng, RQ2, RQ3 (GPU) | RQ3 trên CPU | Demo |
 |---|---|---|---|
-| Phần cứng | Kaggle, 1 GPU NVIDIA Tesla T4 (16 GB) | Kaggle, Intel Xeon 2,0 GHz, **1 luồng** | Workspace đám mây Linux, Intel Xeon 2,1 GHz (2 vCPU), demo chạy **1 luồng** |
+| Phần cứng | Kaggle, 1 GPU NVIDIA Tesla T4 (16 GB) | Kaggle, Intel Xeon 2,0 GHz, **1 luồng** | Laptop Windows của nhóm (máy quay video demo), CPU *[CẦN BỔ SUNG tên CPU]*, demo chạy **1 luồng** (mặc định `demo.app`) |
 | Độ chính xác số | fp16 (autocast + GradScaler khi huấn luyện; autocast khi đánh giá) | fp32 | fp32 |
-| Phần mềm | Python 3.13, PyTorch 2.11.0, CUDA 13.0; `mamba-ssm` 2.3.2.post1, `causal-conv1d` 1.7.0 (nhóm tự build, lưu wheel) | PyTorch; Mamba chạy backend `torch` (thuần PyTorch, cùng trọng số) | PyTorch 2.15 (CPU), Gradio 6.32 |
+| Phần mềm | Python 3.13, PyTorch 2.11.0, CUDA 13.0; `mamba-ssm` 2.3.2.post1, `causal-conv1d` 1.7.0 (nhóm tự build, lưu wheel) | PyTorch; Mamba chạy backend `torch` (thuần PyTorch, cùng trọng số) | PyTorch *[CẦN BỔ SUNG phiên bản]* (CPU), Gradio *[CẦN BỔ SUNG phiên bản]* |
 | Notebook | `train_run.ipynb`, `eval_run.ipynb` | `eval_run.ipynb` với `--device cpu --threads 1` | `python -m demo.app` |
 
 Mọi số đo tốc độ trên GPU lấy trên cùng loại GPU (T4) và ghi tên GPU vào log. Môi trường Kaggle được cố định ("Pin to original environment") để mọi lượt dùng cùng phiên bản thư viện. CPU 1 luồng được chọn làm điều kiện gần với điện thoại: mô hình nhỏ, batch 1, không có GPU.
@@ -318,23 +318,23 @@ Demo bàn phím (`demo/app.py`, mục 3.7) chạy hai mô hình song song trên 
 
 ![Hình 4.6](../../figures/demo_screenshot.png)
 
-**Hình 4.6.** Giao diện demo trên CPU 1 luồng. (a) Gõ câu ngắn: hai mô hình cho gợi ý gần giống nhau, cùng phản hồi dưới 100 ms. (b) Dán đoạn văn khoảng 4.000 ký tự rồi gõ tiếp: Mamba vẫn chỉ cần 1 bước cập nhật trạng thái (0,45 MB) mỗi phím, Transformer phải nạp lại cửa sổ 1.024 ký tự cuối (KV cache 12 MB) nên chậm khoảng 10 lần. Số ms trong ảnh là của đúng một lần gõ phím; Bảng 4.14 báo trung vị.
+**Hình 4.6.** Giao diện demo trên laptop, CPU 1 luồng (khung hình từ video demo). (a) Gõ câu ngắn: hai mô hình cho gợi ý gần giống nhau, cùng phản hồi dưới 100 ms. (b) Dán đoạn văn khoảng 4.000 ký tự rồi gõ tiếp: Mamba vẫn chỉ cập nhật trạng thái 1–2 bước (0,45 MB) mỗi lần gõ, Transformer phải nạp lại cửa sổ 1.024 ký tự cuối (KV cache 12 MB) nên chậm khoảng 6 lần. Số ms trong ảnh là của đúng một lần cập nhật; Bảng 4.14 báo trung vị.
 
-Độ trễ được đo lại bằng `scripts/demo_latency.py` trên máy chạy demo (Bảng 4.1, CPU 1 luồng, fp32). Kịch bản giống video demo: gõ một câu ngắn từng ký tự; sau đó dán một đoạn văn xuôi 4.000 ký tự và gõ tiếp 57 ký tự. Mỗi phím tính cả cập nhật ngữ cảnh lẫn 3 gợi ý, giống số ms hiển thị trên giao diện. Mỗi lần đo lấy trung vị qua các phím; bảng báo trung bình của 2 lần đo (`figures/demo_latency.md`).
+Số đo lấy từ video demo quay trên laptop của nhóm (Bảng 4.1, CPU 1 luồng, fp32; quyết định Q20). Kịch bản: gõ một câu ngắn từng ký tự; xóa hết, dán một đoạn văn xuôi 3.999 ký tự và gõ tiếp 9 ký tự. Số ms trên giao diện gồm cả cập nhật ngữ cảnh lẫn 3 gợi ý. Nhóm đọc dòng trạng thái của từng khung hình; mỗi lần dòng này đổi là một lần cập nhật. Khi gõ nhanh, giao diện gộp vài phím vào một lần cập nhật, nên trung vị đoạn câu ngắn chỉ tính các lần cập nhật đúng 1 phím (`figures/demo_video_latency.md`).
 
-**Bảng 4.14.** Độ trễ trong demo (CPU 1 luồng)
+**Bảng 4.14.** Độ trễ trong demo (laptop, CPU 1 luồng; trung vị, khoảng trong ngoặc)
 
 | Tình huống | Mamba | Transformer |
 |---|---|---|
-| Gõ câu ngắn (59 ký tự) | 36 ms/phím | 20 ms/phím |
-| Lần dán đoạn 4.000 ký tự (nạp lại một lần) | 3.638 ms | 449 ms |
-| Gõ tiếp sau khi dán | 35 ms/phím, trạng thái 0,45 MB | 359 ms/phím, KV cache 12 MB |
+| Gõ câu ngắn (dưới 30 ký tự; 15 lần cập nhật 1 phím) | 62 ms/phím (33–97) | 29 ms/phím (17–63) |
+| Lần dán đoạn 3.999 ký tự (nạp lại một lần) | 3.722 ms | 609 ms |
+| Gõ tiếp sau khi dán (6 lần cập nhật) | 60,5 ms/phím (40–91), trạng thái 0,45 MB | 381 ms/phím (345–556), KV cache 12 MB |
 
-Demo minh họa đúng kết quả RQ3. Với văn bản ngắn, hai mô hình phản hồi tức thì và Transformer nhanh hơn một chút. Khi văn bản dài, Mamba vẫn chỉ cần 1 bước cập nhật trạng thái mỗi phím, còn Transformer (giới hạn 1.024 ký tự cuối theo mục 4.6.2) phải nạp lại cả cửa sổ ngữ cảnh mỗi phím nên chậm hơn khoảng 10 lần, vượt ngưỡng 100 ms của bàn phím.
+Demo minh họa đúng kết quả RQ3. Với văn bản ngắn, hai mô hình đều phản hồi dưới 100 ms và Transformer nhanh hơn khoảng 2 lần. Khi văn bản dài, Mamba vẫn chỉ cần 1–2 bước cập nhật trạng thái mỗi lần gõ, còn Transformer (giới hạn 1.024 ký tự cuối theo mục 4.6.2) phải nạp lại cả cửa sổ ngữ cảnh mỗi phím nên chậm hơn khoảng 6 lần, vượt ngưỡng 100 ms của bàn phím. Đo lặp bằng `scripts/demo_latency.py` trên một máy Linux khác (Xeon 2,1 GHz, 1 luồng; `figures/demo_latency.md`) cho cùng xu hướng: sau khi dán, Mamba 35 ms và Transformer 359 ms mỗi phím.
 
-Đổi lại, **lần dán đoạn dài là lúc Mamba chậm**: nạp 4.000 ký tự mất khoảng 3,6 giây, gấp 8 lần Transformer. Trên CPU, Mamba chạy backend `torch` với vòng quét tuần tự theo từng ký tự (mục 3.4), còn Transformer xử lý cả cửa sổ song song và chỉ nạp 1.024 ký tự cuối. Chi phí này chỉ xảy ra một lần mỗi khi dán; trên GPU, kernel quét song song của `mamba-ssm` sẽ rút ngắn đáng kể. Trên bàn phím điện thoại, có thể nạp phần dán ở luồng nền trong khi vẫn cho người dùng gõ tiếp. Gợi ý trong demo giống hệt hàm gợi ý dùng khi chấm điểm (kiểm chứng bằng `tests/test_demo.py`).
+Đổi lại, **lần dán đoạn dài là lúc Mamba chậm**: nạp khoảng 4.000 ký tự mất 3,7 giây, gấp khoảng 6 lần Transformer. Trên CPU, Mamba chạy backend `torch` với vòng quét tuần tự theo từng ký tự (mục 3.4), còn Transformer xử lý cả cửa sổ song song và chỉ nạp 1.024 ký tự cuối. Chi phí này chỉ xảy ra một lần mỗi khi dán; trên GPU, kernel quét song song của `mamba-ssm` sẽ rút ngắn đáng kể. Trên bàn phím điện thoại, có thể nạp phần dán ở luồng nền trong khi vẫn cho người dùng gõ tiếp. Gợi ý trong demo giống hệt hàm gợi ý dùng khi chấm điểm (kiểm chứng bằng `tests/test_demo.py`).
 
-Video demo: *[CẦN BỔ SUNG đường dẫn video 30–45 giây]*.
+Video demo: `demo/demo_mamba_transformer_45s.mp4` (46 giây, có chú thích, dùng cho slide); bản quay gốc 67 giây: `demo/demo_mamba_transformer.mp4`.
 
 ## 4.10. Thảo luận
 

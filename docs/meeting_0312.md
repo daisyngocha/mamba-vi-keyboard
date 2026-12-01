@@ -32,7 +32,7 @@ Chủ trì: TN (Lê Thị Ngọc Hà). Tài liệu đi kèm: `docs/results_week2
 | RQ3 trên T4 và CPU 1 luồng (cặp L1024 s0) | Xong | Bảng 5, 5b, Hình 4; PR #65, #66, #69 |
 | Ngoại suy độ dài `l_ctx` 2.048 / 4.096 | Xong | Bảng 6, Hình 5; PR #67 |
 | Cửa sổ khó (copy8) | Xong | Bảng 7, Hình 6; PR #68 |
-| Demo bàn phím (2 mô hình, CPU, giữ ngữ cảnh khi gõ) | Xong, chờ video | PR #69, #72 |
+| Demo bàn phím (2 mô hình, CPU, giữ ngữ cảnh khi gõ) | Xong; video 46 giây, số đo theo video (Q20) | PR #69, #72, #79; `demo/demo_mamba_transformer_45s.mp4` |
 | Độ nhạy ngân sách 2 lượt L256 × 400M (Q16) | Xong — Q19 | Bảng 8, Hình 5; PR #75, #76 |
 | Khóa số liệu (Q17) | Tag `results-v1` trên commit `9b4002f` | `docs/decisions.md` Q17 |
 | Nháp báo cáo | Đủ mọi mục (Chương 1, 3.1–3.7, 4.1–4.10, Chương 5), Ngọc Hà đang review | `docs/report/`; PR #73, #76, #77 |
