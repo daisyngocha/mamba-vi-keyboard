@@ -1,6 +1,8 @@
 # Chương 3. Hai mô hình so sánh
 
-> **Bản nháp 29/11.** Mục 3.1 (giao thức chung) — TN review. **Mục 3.2 Mamba — MB (Tiến Dũng) review**, **mục 3.3
+> **Bản nháp 29/11, đã review chéo 01/12** (sửa 3 chỗ cho khớp kết quả tuần 3: backend `torch` dùng cho CPU/demo,
+> RoPE không ngoại suy được, nối Q16). Trong file Word: 3.1 + 3.4 → mục 3.5, 3.2 → mục 3.4, 3.3 → mục 3.3
+> (`docs/report/README.md`). Mục 3.1 (giao thức chung) — TN review. **Mục 3.2 Mamba — MB (Tiến Dũng) review**, **mục 3.3
 > Transformer — TF (Duyên Hà) review**: kiểm tra mô tả đúng code mình viết, sửa văn phong, bổ sung hình kiến trúc
 > (có sẵn ở Project: `Mamba_Architecture.drawio.xml`, `Mamba_Block_and_Scan.drawio.xml`, `Transformer_Architecture.drawio.xml`).
 > Số liệu lấy từ `configs/`, `num_params()`, `figures/runs_summary.md`, `figures/rq2_table.md`; kết quả so sánh RQ1–RQ3 để
@@ -56,7 +58,7 @@ Hơn 90% tham số nằm ở hai phép chiếu tuyến tính; phần SSM thật 
 ### 3.2.2. Cài đặt
 
 - **Backend `cuda`** (quyết định Q7): dùng lớp `Mamba` của thư viện `mamba-ssm` 2.3.2.post1 cùng `causal-conv1d` 1.7.0, với kernel CUDA cho phép quét song song (selective scan) khi huấn luyện. Thư viện không có bản dựng sẵn cho torch 2.11 + CUDA 13.0 nên nhóm tự build trên Kaggle và lưu wheel ở Dataset `mamba-btl-wheels`. Mọi số đo tốc độ, bộ nhớ dùng backend này.
-- **Backend `torch`** (dự phòng, `TorchMambaMixer`): viết lại bằng PyTorch thuần theo hàm tham chiếu `selective_scan_ref` của `mamba-ssm`, quét tuần tự từng bước. Cùng tên và kích thước tham số nên dùng lẫn checkpoint được; chỉ dùng để chạy test trên CPU và đối chiếu, không dùng để đo tốc độ.
+- **Backend `torch`** (dự phòng, `TorchMambaMixer`): viết lại bằng PyTorch thuần theo hàm tham chiếu `selective_scan_ref` của `mamba-ssm`, quét tuần tự từng bước. Cùng tên và kích thước tham số nên dùng lẫn checkpoint được. Dùng để chạy test trên CPU, để đo RQ3 trên CPU và chạy demo (kernel của `mamba-ssm` chỉ chạy trên GPU); không dùng cho số đo tốc độ trên GPU. Nhược điểm: `prefill` quét tuần tự nên nạp sẵn văn bản dài trên CPU chậm (mục 4.5.4).
 - **Khởi tạo** theo `mamba-ssm`: `Δ` khởi tạo log-đều trong [0,001; 0,1]; `A_log = log(1…16)`; `D = 1`; trọng số `out_proj` chia `√n_layer`. `A_log` và `D` không chịu weight decay.
 
 ### 3.2.3. Kiểm chứng
@@ -101,7 +103,7 @@ h ← h + MLP(RMSNorm(h))          MLP: Linear(384 → 1.536) → GELU → Linea
 
 Không dùng bias. Attention nhân quả `softmax(QKᵀ/√64)V`, mỗi vị trí chỉ nhìn các vị trí trước nó.
 
-**Mã hóa vị trí RoPE** (Su và cộng sự, 2021) thay cho embedding vị trí học được: `q` và `k` được xoay theo vị trí tuyệt đối với cơ số 10.000, nên tích `q·k` chỉ phụ thuộc khoảng cách tương đối. Không có bảng embedding vị trí gắn với độ dài huấn luyện, nên mô hình về nguyên tắc chạy được trên chuỗi dài hơn L lúc huấn luyện — cần cho thí nghiệm ngoại suy độ dài và cho phép đo RQ3 tới 8.192 ký tự.
+**Mã hóa vị trí RoPE** (Su và cộng sự, 2021) thay cho embedding vị trí học được: `q` và `k` được xoay theo vị trí tuyệt đối với cơ số 10.000, nên tích `q·k` chỉ phụ thuộc khoảng cách tương đối. Không có bảng embedding vị trí gắn với độ dài huấn luyện, nên mô hình **chạy được** trên chuỗi dài hơn L lúc huấn luyện — cần cho phép đo RQ3 tới 8.192 ký tự. Nhưng chạy được không có nghĩa là dùng được: thí nghiệm ngoại suy (mục 4.6.2) cho thấy chỉ cần ngữ cảnh dài gấp đôi L, Top-3 của Transformer rơi từ 60% xuống 16%.
 
 **Bảng 3.3.** Phân bổ 7.186.944 tham số của Transformer
 
@@ -145,7 +147,7 @@ Kiểm chứng (`tests/test_step.py`, `tests/test_transformer_step.py`): logit t
 | 1.024 | 0 / 1 / 2 | 1,5980 / 1,5669 / 1,5807 | 0,12 / 0,10 / 0,10 | 112–126 nghìn | 0,45–0,50 |
 | 4.096 | 0 | 1,5527 | 0,01 | 81.776 | 0,69 |
 
-Cả 5 lượt hội tụ ổn định. Tại L = 1.024, val BPC qua 3 seed là 1,5819 ± 0,0156. Khác Mamba, tốc độ huấn luyện giảm rõ khi L tăng (bench: 138,5 → 119,8 → 80,8 nghìn ký tự/giây ở L = 256 → 1.024 → 4.096) do chi phí attention tăng theo độ dài chuỗi. Val BPC vẫn còn giảm ở 1.000 bước cuối (0,02 bit) nên mô hình chưa bão hòa hẳn ở ngân sách 200 triệu ký tự (quyết định Q10). Khoảng cách val − train giảm khi L tăng, gần bằng 0 ở L = 4.096.
+Cả 5 lượt hội tụ ổn định. Tại L = 1.024, val BPC qua 3 seed là 1,5819 ± 0,0156. Khác Mamba, tốc độ huấn luyện giảm rõ khi L tăng (bench: 138,5 → 119,8 → 80,8 nghìn ký tự/giây ở L = 256 → 1.024 → 4.096) do chi phí attention tăng theo độ dài chuỗi. Val BPC vẫn còn giảm ở 1.000 bước cuối (0,02 bit) nên mô hình chưa bão hòa hẳn ở ngân sách 200 triệu ký tự (quyết định Q10); độ nhạy theo ngân sách được kiểm tra ở mục 4.6.4. Khoảng cách val − train giảm khi L tăng, gần bằng 0 ở L = 4.096.
 
 ## 3.4. Tóm tắt khác biệt
 
