@@ -3,7 +3,7 @@ Bài tập lớn môn Nền tảng GenAI (HUST) · Báo cáo buổi 2: 26/12/202
 
 Huấn luyện language model mức ký tự trên Wikipedia tiếng Việt để gợi ý 3 từ cho bàn phím:
 (a) hoàn thành từ đang gõ, (b) gợi ý từ tiếp theo. So sánh Mamba (selective SSM) với Transformer
-cùng số tham số (≈ 8M), cùng dữ liệu, về:
+cùng số tham số (≈ 7,2M), cùng dữ liệu, về:
   RQ1  độ chính xác gợi ý (BPC, Top-1/Top-3, KSR)
   RQ2  tốc độ huấn luyện và bộ nhớ khi ngữ cảnh dài dần (L = 256 / 1.024 / 4.096)
   RQ3  độ trễ và bộ nhớ khi gợi ý, theo độ dài văn bản đã gõ (256 -> 8.192 ký tự)
