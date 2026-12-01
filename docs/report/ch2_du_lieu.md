@@ -1,6 +1,7 @@
 # Chương 2. Dữ liệu
 
-> **Bản nháp 29/11** — người phụ trách: DL (Cao Thu Hằng) review, sửa văn phong. Số liệu lấy từ `docs/data_notes.md`
+> **Bản nháp 29/11, đã review chéo 01/12**: mọi số khớp `docs/data_notes.md`; trong file Word chương này là **mục 3.2**
+> (2.1 → 3.2.1, …; `docs/report/README.md`). Người phụ trách: DL (Cao Thu Hằng) review, sửa văn phong. Số liệu lấy từ `docs/data_notes.md`
 > (`meta.json`, `survey/survey.json`, `notebooks/01_explore_data.ipynb`); không nhập tay số mới. Hình ở `docs/figures/`.
 
 ## 2.1. Nguồn dữ liệu
@@ -105,6 +106,6 @@ Cả ba đều lấy từ tập kiểm tra, nên mô hình chưa từng thấy v
 3. **Tỷ lệ `<unk>` trên tập kiểm tra (0,133%)** cao hơn tập kiểm định (0,058%), nhưng ảnh hưởng tới BPC rất nhỏ. Từ chứa ký tự `<unk>` không thể được gợi ý đúng.
 4. **Tính đại diện.** Chỉ duyệt 318.533 bài (khoảng 25% bản dump) trước khi đủ dung lượng; bộ đệm trộn 10.000 bài không trộn đều toàn bộ dump, nên phân bố chủ đề có thể lệch theo các phần được đọc trước.
 5. **Lỗi của bản dump gốc.** Khi Wikipedia bỏ template, một số bài mất chủ ngữ ở câu đầu (bắt đầu bằng "là một…") hoặc còn cặp ngoặc rỗng (ví dụ "Maximinus Thrax (; 173 – 238)"). Nhóm không sửa; tỷ lệ nhỏ.
-6. **Chữ hoa có dấu hiếm thành `<unk>`** (mục 2.5), ảnh hưởng tới gợi ý từ mở đầu bằng các chữ này.
+6. **Chữ hoa có dấu hiếm thành `<unk>`** (mục 2.5), ảnh hưởng tới gợi ý từ mở đầu bằng các chữ này. Phân tích lỗi (mục 4.8) cho thấy khoảng 1/4 ca Top-1 sai có từ đúng viết hoa.
 7. **Tập mô phỏng có từ không phải tiếng Việt** (mục 2.6): có thể báo thêm độ chính xác trên tập con chỉ gồm từ tiếng Việt.
 8. Khảo sát ban đầu (mục 2.2) chỉ phản ánh 5.000 bài đầu luồng, phần lớn là bài sơ khai; phân bố độ dài của dữ liệu thật dùng Bảng 2.4 và Hình 2.2.

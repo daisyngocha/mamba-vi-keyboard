@@ -24,7 +24,7 @@
 |---|---|---|---|
 | Phần cứng | Kaggle, 1 GPU NVIDIA Tesla T4 (16 GB) | Kaggle, Intel Xeon 2,0 GHz, **1 luồng** | Máy tính cá nhân, CPU *[CẦN BỔ SUNG cấu hình máy demo]* |
 | Độ chính xác số | fp16 (autocast + GradScaler khi huấn luyện; autocast khi đánh giá) | fp32 | fp32 |
-| Phần mềm | PyTorch 2.11.0, CUDA 13.0; `mamba-ssm` 2.3.2.post1, `causal-conv1d` 1.7.0 (nhóm tự build, lưu wheel) | PyTorch; Mamba chạy backend `torch` (thuần PyTorch, cùng trọng số) | như cột CPU, thêm Gradio |
+| Phần mềm | Python 3.13, PyTorch 2.11.0, CUDA 13.0; `mamba-ssm` 2.3.2.post1, `causal-conv1d` 1.7.0 (nhóm tự build, lưu wheel) | PyTorch; Mamba chạy backend `torch` (thuần PyTorch, cùng trọng số) | như cột CPU, thêm Gradio |
 | Notebook | `train_run.ipynb`, `eval_run.ipynb` | `eval_run.ipynb` với `--device cpu --threads 1` | `python -m demo.app` |
 
 Mọi số đo tốc độ trên GPU lấy trên cùng loại GPU (T4) và ghi tên GPU vào log. Môi trường Kaggle được cố định ("Pin to original environment") để mọi lượt dùng cùng phiên bản thư viện. CPU 1 luồng được chọn làm điều kiện gần với điện thoại: mô hình nhỏ, batch 1, không có GPU.
@@ -211,7 +211,7 @@ Hạn chế: copy8 chỉ là một đặc trưng đơn giản (|r| ≈ 0,43, gi�
 
 ### 4.6.4. Độ nhạy theo ngân sách huấn luyện
 
-*[CẦN BỔ SUNG khi có kết quả 2 lượt `*_L256_s0_c400` (Q16). Quy tắc kết luận đã đặt trước: so mức giảm BPC test của từng mô hình từ 200 lên 400 triệu ký tự; Mamba giảm nhiều hơn Transformer từ 0,02 bit trở lên thì kết luận Mamba hưởng lợi từ ngân sách nhiều hơn (khoảng cách ở L ≥ 1.024 có thể thu hẹp khi huấn luyện lâu hơn); dưới mức đó thì RQ1 không nhạy ngân sách. Kèm Top-3, KSR và kiểm định ghép cặp của cặp 400M.]*
+*[CẦN BỔ SUNG khi có kết quả 2 lượt `*_L256_s0_c400` (Q16). Quy tắc kết luận đã đặt trước: so mức giảm BPC test của từng mô hình từ 200 lên 400 triệu ký tự; Mamba giảm nhiều hơn Transformer từ 0,02 bit trở lên thì kết luận Mamba hưởng lợi từ ngân sách nhiều hơn (khoảng cách ở L ≥ 1.024 có thể thu hẹp khi huấn luyện lâu hơn); dưới mức đó thì RQ1 không nhạy ngân sách. Kèm Top-3, KSR và kiểm định ghép cặp của cặp 400M — `figures/budget_table.md` (Bảng 8 `figures.ipynb`, tự áp quy tắc). **Lưu ý khi diễn giải:** 400 triệu ký tự là khoảng 8 lượt qua cùng 50 triệu ký tự train, không phải dữ liệu mới; ở 200M, Mamba đã có val − train 0,24 bit (Transformer 0,16), nên thí nghiệm đo tác động của huấn luyện lâu hơn trên cùng dữ liệu, có thể bị giới hạn bởi khớp quá mức. Báo cáo cả val − train của lượt 400M.]*
 
 ## 4.8. Phân tích lỗi
 

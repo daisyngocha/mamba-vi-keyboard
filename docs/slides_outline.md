@@ -42,3 +42,7 @@ Nguyên tắc cho mọi slide kết quả:
 | Kết quả có ổn định qua các seed không? | ĐG |
 | Nếu Transformer chính xác hơn thì kết luận gì? | TN |
 | Có chạy được trên điện thoại không (kích thước, độ trễ)? | ĐG |
+| Vì sao trên GPU T4 Mamba không nhanh hơn khi gợi ý, còn trên CPU thì có? | MB |
+| Transformer dùng RoPE, sao không ngoại suy được? Có kỹ thuật nào khắc phục không? | TF |
+| Vì sao Mamba không tận dụng được ngữ cảnh dài (copy8)? | DL |
+| Transformer thắng có phải vì Mamba chưa học đủ (lượt 400M)? | TN |
