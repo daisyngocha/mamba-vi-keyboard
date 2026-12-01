@@ -2,7 +2,7 @@
 
 Viết bằng Markdown để review qua PR như code; bản Word theo mẫu HUST (`Mamba_BaoCao_TongHop_v1.docx`, máy Ngọc Hà) là
 **bản chính** và được ghép ở tuần 4. Số liệu chỉ lấy từ `logs/`, `figures/` (sinh bởi `notebooks/figures.ipynb`) và
-`docs/data_notes.md` — không nhập tay số mới. Sau tag `results-v1` (Q17) số liệu không đổi nữa.
+`docs/data_notes.md` — không nhập tay số mới. Sau tag `results-v1.1` (Q17, Q21) số liệu không đổi nữa.
 
 ## Ánh xạ mục trong file Word ↔ file nháp
 

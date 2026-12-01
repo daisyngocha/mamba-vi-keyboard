@@ -2,7 +2,7 @@
 
 30 phút trình bày + 15 phút Q&A · Template HUST · Chỉ trình bày thực nghiệm (lý thuyết Mamba đã xong ở buổi 1).
 18 slide chính + 6 slide dự phòng. Khung slide draft: artifact "Mamba vs Transformer — Buổi báo cáo 2 (draft)".
-Số liệu khóa ở tag `results-v1`; mọi hình lấy từ `figures/` (sinh bởi `notebooks/figures.ipynb`), không nhập số tay.
+Số liệu khóa ở tag `results-v1.1` (Q21); mọi hình lấy từ `figures/` (sinh bởi `notebooks/figures.ipynb`), không nhập số tay.
 
 Nguyên tắc cho mọi slide kết quả:
 - Tiêu đề slide là **kết luận**, không phải tên biểu đồ.
@@ -48,7 +48,7 @@ Nguyên tắc cho mọi slide kết quả:
 | Mốc | Hạn |
 |---|---|
 | Góp ý khung slide draft; Ngọc Hà chuyển sang template HUST | 06/12 |
-| Slide bản 1 đủ hình và số (sau tag `results-v1`) | 09/12 |
+| Slide bản 1 đủ hình và số (sau tag `results-v1.1`) | 09/12 |
 | Tập dượt lần 1 (bấm giờ, cả nhóm hỏi vặn) | 14/12 |
 | Tập dượt lần 2, chốt slide dự phòng — hoàn thành toàn bộ trước 17/12 | 16/12 |
 

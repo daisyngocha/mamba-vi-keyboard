@@ -1,6 +1,6 @@
 # Chương 5. Kết luận và hướng phát triển
 
-> **Bản nháp 01/12** (Ngọc Hà review). Số liệu từ Chương 4 (khóa ở `results-v1`).
+> **Bản nháp 01/12** (Ngọc Hà review). Số liệu từ Chương 4 (khóa ở `results-v1.1`).
 
 ## 5.1. Kết luận
 
