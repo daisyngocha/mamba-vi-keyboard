@@ -1,6 +1,6 @@
 # Độ trễ demo đọc từ video (`demo/demo_mamba_transformer.mp4`)
 
-Nguồn số cho Bảng 4.14 và slide 17 (quyết định Q20). Video quay trên laptop Windows của nhóm, `python -m demo.app`
+Nguồn số cho Bảng 4.14 và slide 17 (quyết định Q20). Video quay trên laptop Dell Vostro 14 5410 (Intel Core i5-11320H, RAM 16 GB, Windows), `python -m demo.app`
 (mặc định CPU 1 luồng, fp32), checkpoint `mamba_L1024_s2`, `transformer_L1024_s1` (Q15). Mamba nhìn toàn bộ văn bản,
 Transformer nhìn 1.024 ký tự cuối.
 

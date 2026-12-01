@@ -11,7 +11,7 @@
 > | 4.5 RQ3 | Tiến Dũng | Duyên Hà | nháp 01/12 |
 > | 4.6 Khám phá | Duyên Hà (4.6.2), Thu Hằng (4.6.3), Ngọc Hà (4.6.4) | chéo | nháp 01/12 |
 > | 4.8 Phân tích lỗi | Thu Hằng | Tiến Dũng | nháp 01/12 |
-> | 4.9 Demo | Thanh Hằng | Ngọc Hà | nháp 01/12; số đo, Hình 4.6 lấy từ video demo (Q20); chờ bổ sung tên CPU laptop ở Bảng 4.1 |
+> | 4.9 Demo | Thanh Hằng | Ngọc Hà | nháp 01/12; số đo, Hình 4.6 lấy từ video demo (Q20) |
 > | 4.10 Thảo luận | Ngọc Hà | cả nhóm | nháp 01/12 |
 
 ## 4.1. Thiết lập thực nghiệm
@@ -22,7 +22,7 @@
 
 | Hạng mục | Huấn luyện, đánh giá chất lượng, RQ2, RQ3 (GPU) | RQ3 trên CPU | Demo |
 |---|---|---|---|
-| Phần cứng | Kaggle, 1 GPU NVIDIA Tesla T4 (16 GB) | Kaggle, Intel Xeon 2,0 GHz, **1 luồng** | Laptop Windows của nhóm (máy quay video demo), CPU *[CẦN BỔ SUNG tên CPU]*, demo chạy **1 luồng** (mặc định `demo.app`) |
+| Phần cứng | Kaggle, 1 GPU NVIDIA Tesla T4 (16 GB) | Kaggle, Intel Xeon 2,0 GHz, **1 luồng** | Laptop Dell Vostro 14 5410 (máy quay video demo), Intel Core i5-11320H 3,2 GHz, RAM 16 GB, Windows; demo chạy **1 luồng** (mặc định `demo.app`) |
 | Độ chính xác số | fp16 (autocast + GradScaler khi huấn luyện; autocast khi đánh giá) | fp32 | fp32 |
 | Phần mềm | Python 3.13, PyTorch 2.11.0, CUDA 13.0; `mamba-ssm` 2.3.2.post1, `causal-conv1d` 1.7.0 (nhóm tự build, lưu wheel) | PyTorch; Mamba chạy backend `torch` (thuần PyTorch, cùng trọng số) | PyTorch 2.14.1 (bản cu130, demo chạy trên CPU), Gradio 6.32.0; Mamba chạy backend `torch` |
 | Notebook | `train_run.ipynb`, `eval_run.ipynb` | `eval_run.ipynb` với `--device cpu --threads 1` | `python -m demo.app` |
