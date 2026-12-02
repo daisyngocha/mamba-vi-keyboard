@@ -12,7 +12,7 @@ nghiệm v1) → khi ghép, đánh số lại 4.8 → 4.7, 4.9 → 4.8, 4.10 →
 
 | Mục Word | Nội dung | File nháp (mục trong file) | Người viết | Trạng thái |
 |---|---|---|---|---|
-| Chương 1 | Giới thiệu, RQ1–RQ3 | `ch1_gioi_thieu.md` | Ngọc Hà | nháp 01/12, chờ review |
+| Chương 1 | Giới thiệu, RQ1–RQ3 | `ch1_gioi_thieu.md` | Ngọc Hà | xong trong Word |
 | Chương 2 | Cơ sở lý thuyết | — (viết thẳng trong Word) | Ngọc Hà | xong trong Word |
 | 3.1 | Tổng quan hệ thống | `ch3_1_tong_quan.md` | Ngọc Hà | nháp 01/12 |
 | 3.2 | Dữ liệu | `ch2_du_lieu.md` (2.1–2.7) | Thu Hằng | nháp 29/11, chờ review |
