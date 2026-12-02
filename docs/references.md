@@ -9,5 +9,4 @@ Quy định môn học: mọi mã nguồn, thư viện, dữ liệu dùng lại 
 | 3 | PyTorch (`scaled_dot_product_attention`, AMP) | Toàn bộ code | TN |
 | 4 | HuggingFace `datasets`; Wikipedia tiếng Việt `wikimedia/wikipedia` 20231101.vi (CC BY-SA) | `data/prepare.py` | DL |
 | 5 | Su, J. et al. (2021). *RoFormer: Enhanced Transformer with Rotary Position Embedding* | `models/transformer_lm.py` | TF |
-| 6 | `mamba.py` — github.com/alxndrTL/mamba.py (chỉ khi dùng backend torch) | `models/mamba_lm.py` | MB |
-| 7 | Gradio hoặc Streamlit | `demo/app.py` | ĐG |
+| 6 | Gradio hoặc Streamlit | `demo/app.py` | ĐG |
