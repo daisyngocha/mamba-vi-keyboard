@@ -7,7 +7,7 @@ Cài đặt: `evaluate/bpc.py` (mục 1), `evaluate/suggest.py` (mục 2), `eval
 
 > **Cập nhật tuần 2 (29/11).** Bổ sung theo cài đặt đã merge (PR #41–#48, #60), không đổi định nghĩa chỉ số:
 > ngữ cảnh KSR (mục 4), fp16 là mặc định khi đánh giá (mục 0), `<unk>`/`<doc>` là ký tự kết thúc từ (mục 0),
-> định dạng `typing_sim` (mục 3), cách đo RQ3 và công thức state Mamba dùng `d_conv` (mục 5), 3 loại lỗi thêm (mục 6),
+> định dạng `typing_sim` (mục 3), cách đo cho Câu hỏi 3 và công thức state Mamba dùng `d_conv` (mục 5), 3 loại lỗi thêm (mục 6),
 > kiểm định thống kê (mục 8, mới).
 
 ## 0. Quy ước chung
@@ -45,7 +45,7 @@ Cài đặt: `evaluate/bpc.py` (mục 1), `evaluate/suggest.py` (mục 2), `eval
 - Ký tự không phải chữ cái luôn gõ tay.
 - `KSR = (tổng số ký tự − tổng số phím thực bấm) / tổng số ký tự` (gộp 50 đoạn). Gõ không có gợi ý thì KSR = 0. Lưu thêm từng đoạn (`per_passage`: `start`, `chars`, `keys`, `selections`, `ksr`) cho kiểm định ghép cặp (mục 8).
 
-## 5. Độ trễ và bộ nhớ khi gợi ý (RQ3)
+## 5. Độ trễ và bộ nhớ khi gợi ý (Câu hỏi 3)
 - Văn bản đã gõ dài `T ∈ {256, 512, 1.024, 2.048, 4.096, 8.192}` ký tự: T ký tự của test đứng ngay **trước** vị trí cố định S = 20.000. **Nạp trước** bằng `prefill()` (cho cùng trạng thái với lặp `step()`, đã kiểm trong `tests/test_*_step.py`). Thời gian nạp không tính.
 - **Độ trễ 1 phím gõ** = thời gian `step(ký tự mới)` + `suggest` (beam 5, ≤ 10 ký tự). Mọi T gõ **cùng 55 ký tự** `test[S : S+55]` (chỉ độ dài ngữ cảnh thay đổi): 5 phím khởi động, đo 50 phím liên tiếp, batch 1, `cuda.synchronize` hai đầu mỗi phần (`utils.Timer`). Báo **trung vị** và p90, **tách** `step_ms` (cập nhật trạng thái — thuần kiến trúc) và `suggest_ms` (beam search). Báo trên GPU T4 fp16; tùy chọn CPU fp32 1 luồng (`--device cpu --threads 1`, gần điện thoại).
 - **Bộ nhớ**: `peak_mem_mb` = `torch.cuda.max_memory_allocated` trong 50 phím đo (gồm trọng số, trạng thái, các nhánh beam) và kích thước trạng thái của 1 chuỗi sau khi nạp T ký tự (`state_nbytes`), đối chiếu công thức (fp16):
@@ -53,7 +53,7 @@ Cài đặt: `evaluate/bpc.py` (mục 1), `evaluate/suggest.py` (mục 2), `eval
   - Mamba = `n_layer · d_inner · (d_state + d_conv) · 2 byte`, không phụ thuộc T (= 235.520 byte ≈ 0,22 MB với 8 lớp, d_model 368 → d_inner 736, d_state 16, d_conv 4). Trạng thái tích chập giữ đủ `d_conv` cột như `mamba_ssm` (bản cũ ghi `d_conv − 1`).
 - **Kích thước model** = số tham số × 2 byte (fp16), báo MB.
 - **Điều kiện đúng** (test tuần 2): logits khi sinh bằng `step()` phải bằng logits khi chạy `forward` trên cả chuỗi, sai số ≤ 1e-3.
-- **Không cắt ngữ cảnh** khi đo độ trễ, bộ nhớ: Transformer giữ KV cache dài T kể cả T > L lúc huấn luyện (chỉ train tới 4.096). Chất lượng gợi ý khi T > L **không** dùng trong RQ3; ghi rõ ràng buộc này trong báo cáo.
+- **Không cắt ngữ cảnh** khi đo độ trễ, bộ nhớ: Transformer giữ KV cache dài T kể cả T > L lúc huấn luyện (chỉ train tới 4.096). Chất lượng gợi ý khi T > L **không** dùng trong Câu hỏi 3; ghi rõ ràng buộc này trong báo cáo.
 - **Lưu ý khi diễn giải**: beam search nhân bản trạng thái thành 5 nhánh; với Transformer là chép KV cache dài T mỗi bước beam (cài đặt hiện tại, không chia sẻ tiền tố), nên `suggest_ms` phụ thuộc cách cài đặt. Trên T4, model 7,2M tham số batch 1 bị giới hạn bởi chi phí khởi chạy kernel → độ trễ gần như phẳng theo T ở cả hai model; xem thêm số đo CPU.
 
 ## 6. Thí nghiệm khám phá (Mô tả bài toán mục 4.3)
@@ -70,7 +70,7 @@ Cài đặt: `evaluate/bpc.py` (mục 1), `evaluate/suggest.py` (mục 2), `eval
   6. không có gợi ý nào → `khong_goi_y`
 - Tỷ lệ mỗi loại tính trên số ca Top-1 sai, báo riêng mode a, b và gộp. Kèm: số ca sai do dấu/hoa mà từ đúng vẫn nằm trong Top-3; trong nhóm `chu_goc`, số ca `target` viết hoa (tên riêng, đầu câu).
 
-## 7. Tốc độ huấn luyện (RQ2)
+## 7. Tốc độ huấn luyện (Câu hỏi 2)
 - `bench.py`: bước huấn luyện đầy đủ (forward + backward + AdamW, fp16), token ngẫu nhiên, B = 32.768 // L, trung vị 10 lần sau 3 lần khởi động → ký tự/giây, ms/bước, bộ nhớ đỉnh, OOM.
 - Bổ sung từ log `train.py`: thời gian huấn luyện thực tế đến hết `train_chars` (`train_time_s` trong `_summary.json`).
 - Mọi số đo tốc độ phải cùng loại GPU (T4) và ghi `gpu_name`.

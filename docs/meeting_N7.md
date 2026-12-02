@@ -10,7 +10,7 @@ Chủ trì: TN (Lê Thị Ngọc Hà). Theo *Hướng dẫn Tuần 1* mục 9. T
 |---|---|---|---|
 | 1 | Kiểm tra checklist tuần 1, demo chạy được | 10 | TN |
 | 2 | Giải thích chéo pipeline | 15 | Cả nhóm |
-| 3 | Kết quả sơ bộ RQ2 | 5 | TN |
+| 3 | Kết quả sơ bộ Câu hỏi 2 | 5 | TN |
 | 4 | Thông báo quyết định đã chốt (Q6–Q9) | 5 | TN |
 | 5 | Phân lượt chạy tuần 2 | 10 | TN, MB, TF |
 | 6 | Việc tuần 2 theo vai trò | 5 | TN |
@@ -42,7 +42,7 @@ Mỗi người giải thích phần **của người khác**, bằng lời của
 | Thanh Hằng (ĐG) | Dữ liệu: `prepare.py`, lọc bài < 2.000 ký tự, chia theo bài, từ vựng 99,9% | Vì sao chia theo bài viết chứ không theo ký tự? |
 | Ngọc Hà (TN) | `bench.py` và `docs/eval_spec.md`: Top-k, KSR, đo độ trễ | KSR tính thế nào khi gợi ý đúng ở phím đầu tiên? |
 
-## 3. Kết quả sơ bộ RQ2 (`logs/bench/README.md`)
+## 3. Kết quả sơ bộ Câu hỏi 2 (`logs/bench/README.md`)
 
 Tesla T4, fp16, 32.768 ký tự/bước, trung vị 3 lần chạy:
 
@@ -54,7 +54,7 @@ Tesla T4, fp16, 32.768 ký tự/bước, trung vị 3 lần chạy:
 | 8.192 * | 59k | 84k | 1,42 |
 | 16.384 * | 34k | 84k | 2,45 |
 
-\* ngoài thiết kế, thí nghiệm khám phá. Bộ nhớ huấn luyện ≈ 2,7 GB cho cả 2 model ở mọi L (attention memory-efficient). Điểm giao ≈ L = 4.096. Khác biệt bộ nhớ sẽ phải thể hiện ở RQ3 (KV cache so với trạng thái cố định).
+\* ngoài thiết kế, thí nghiệm khám phá. Bộ nhớ huấn luyện ≈ 2,7 GB cho cả 2 model ở mọi L (attention memory-efficient). Điểm giao ≈ L = 4.096. Khác biệt bộ nhớ sẽ phải thể hiện ở Câu hỏi 3 (KV cache so với trạng thái cố định).
 
 ## 4. Quyết định cần chốt
 

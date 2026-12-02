@@ -5,7 +5,7 @@
 > (`docs/report/README.md`). Mục 3.1 (giao thức chung) — TN review. **Mục 3.2 Mamba — MB (Tiến Dũng) review**, **mục 3.3
 > Transformer — TF (Duyên Hà) review**: kiểm tra mô tả đúng code mình viết, sửa văn phong, bổ sung hình kiến trúc
 > (có sẵn ở Project: `Mamba_Architecture.drawio.xml`, `Mamba_Block_and_Scan.drawio.xml`, `Transformer_Architecture.drawio.xml`).
-> Số liệu lấy từ `configs/`, `num_params()`, `figures/runs_summary.md`, `figures/rq2_table.md`; kết quả so sánh RQ1–RQ3 để
+> Số liệu lấy từ `configs/`, `num_params()`, `figures/runs_summary.md`, `figures/rq2_table.md`; kết quả so sánh Câu hỏi 1–3 để
 > ở Chương 4.
 
 ## 3.1. Giao thức so sánh công bằng
@@ -58,7 +58,7 @@ Hơn 90% tham số nằm ở hai phép chiếu tuyến tính; phần SSM thật 
 ### 3.2.2. Cài đặt
 
 - **Backend `cuda`** (quyết định Q7): dùng lớp `Mamba` của thư viện `mamba-ssm` 2.3.2.post1 cùng `causal-conv1d` 1.7.0, với kernel CUDA cho phép quét song song (selective scan) khi huấn luyện. Thư viện không có bản dựng sẵn cho torch 2.11 + CUDA 13.0 nên nhóm tự build trên Kaggle và lưu wheel ở Dataset `mamba-btl-wheels`. Mọi số đo tốc độ, bộ nhớ dùng backend này.
-- **Backend `torch`** (dự phòng, `TorchMambaMixer`): viết lại bằng PyTorch thuần theo hàm tham chiếu `selective_scan_ref` của `mamba-ssm`, quét tuần tự từng bước. Cùng tên và kích thước tham số nên dùng lẫn checkpoint được. Dùng để chạy test trên CPU, để đo RQ3 trên CPU và chạy demo (kernel của `mamba-ssm` chỉ chạy trên GPU); không dùng cho số đo tốc độ trên GPU. Nhược điểm: `prefill` quét tuần tự nên nạp sẵn văn bản dài trên CPU chậm (mục 4.5.4).
+- **Backend `torch`** (dự phòng, `TorchMambaMixer`): viết lại bằng PyTorch thuần theo hàm tham chiếu `selective_scan_ref` của `mamba-ssm`, quét tuần tự từng bước. Cùng tên và kích thước tham số nên dùng lẫn checkpoint được. Dùng để chạy test trên CPU, để đo cho Câu hỏi 3 trên CPU và chạy demo (kernel của `mamba-ssm` chỉ chạy trên GPU); không dùng cho số đo tốc độ trên GPU. Nhược điểm: `prefill` quét tuần tự nên nạp sẵn văn bản dài trên CPU chậm (mục 4.5.4).
 - **Khởi tạo** theo `mamba-ssm`: `Δ` khởi tạo log-đều trong [0,001; 0,1]; `A_log = log(1…16)`; `D = 1`; trọng số `out_proj` chia `√n_layer`. `A_log` và `D` không chịu weight decay.
 
 ### 3.2.3. Kiểm chứng
@@ -103,7 +103,7 @@ h ← h + MLP(RMSNorm(h))          MLP: Linear(384 → 1.536) → GELU → Linea
 
 Không dùng bias. Attention nhân quả `softmax(QKᵀ/√64)V`, mỗi vị trí chỉ nhìn các vị trí trước nó.
 
-**Mã hóa vị trí RoPE** (Su và cộng sự, 2021) thay cho embedding vị trí học được: `q` và `k` được xoay theo vị trí tuyệt đối với cơ số 10.000, nên tích `q·k` chỉ phụ thuộc khoảng cách tương đối. Không có bảng embedding vị trí gắn với độ dài huấn luyện, nên mô hình **chạy được** trên chuỗi dài hơn L lúc huấn luyện — cần cho phép đo RQ3 tới 8.192 ký tự. Nhưng chạy được không có nghĩa là dùng được: thí nghiệm ngoại suy (mục 4.6.2) cho thấy chỉ cần ngữ cảnh dài gấp đôi L, Top-3 của Transformer rơi từ 60% xuống 16%.
+**Mã hóa vị trí RoPE** (Su và cộng sự, 2021) thay cho embedding vị trí học được: `q` và `k` được xoay theo vị trí tuyệt đối với cơ số 10.000, nên tích `q·k` chỉ phụ thuộc khoảng cách tương đối. Không có bảng embedding vị trí gắn với độ dài huấn luyện, nên mô hình **chạy được** trên chuỗi dài hơn L lúc huấn luyện — cần cho phép đo cho Câu hỏi 3 tới 8.192 ký tự. Nhưng chạy được không có nghĩa là dùng được: thí nghiệm ngoại suy (mục 4.6.2) cho thấy chỉ cần ngữ cảnh dài gấp đôi L, Top-3 của Transformer rơi từ 60% xuống 16%.
 
 **Bảng 3.3.** Phân bổ 7.186.944 tham số của Transformer
 
@@ -133,7 +133,7 @@ Trạng thái của Transformer là **KV cache**: với mỗi layer, `k` và `v`
 2. nối `k, v` vào cache;
 3. cho một truy vấn `q` nhìn toàn bộ cache. Ở bước này **không** dùng `is_causal` (với một truy vấn, cờ này sẽ che sai, chỉ giữ vị trí đầu).
 
-Cache lớn dần: **2 × 4 layer × 384 × 2 byte = 6 KB mỗi ký tự ở fp16** (12 KB ở fp32), tức 6 MB cho 1.024 ký tự và 48 MB cho 8.192 ký tự. Đây là điểm đối lập trực tiếp với trạng thái cố định 0,22 MB của Mamba (RQ3). `prefill` chạy forward cả đoạn một lần và giữ `k, v` từng layer làm cache; `step` trả cache mới, không sửa cache cũ.
+Cache lớn dần: **2 × 4 layer × 384 × 2 byte = 6 KB mỗi ký tự ở fp16** (12 KB ở fp32), tức 6 MB cho 1.024 ký tự và 48 MB cho 8.192 ký tự. Đây là điểm đối lập trực tiếp với trạng thái cố định 0,22 MB của Mamba (Câu hỏi 3). `prefill` chạy forward cả đoạn một lần và giữ `k, v` từng layer làm cache; `step` trả cache mới, không sửa cache cũ.
 
 Kiểm chứng (`tests/test_step.py`, `tests/test_transformer_step.py`): logit từ `step()` bằng logit chạy cả chuỗi (≤ 10⁻³); `prefill` nhanh bằng lặp `step()`; kích thước cache đúng công thức.
 
@@ -163,7 +163,7 @@ Cả 5 lượt hội tụ ổn định. Tại L = 1.024, val BPC qua 3 seed là 
 | Thư viện | `mamba-ssm` (kernel CUDA, tự build) | PyTorch `scaled_dot_product_attention` |
 | Tốc độ huấn luyện đo được trên T4 (bench) | 65,6 → 79,9 nghìn ký tự/s (L 256 → 4.096) | 138,5 → 80,8 nghìn ký tự/s (L 256 → 4.096) |
 
-Hai đường tốc độ gặp nhau ở L ≈ 4.096 (tỷ lệ Mamba/Transformer 0,99); ở L = 8.192 và 16.384 (bench khám phá), Mamba nhanh hơn 1,42 và 2,45 lần. Ở L ngắn, Transformer nhanh hơn vì attention của PyTorch được tối ưu tốt cho chuỗi ngắn, còn mỗi block Mamba gọi nhiều kernel nhỏ. Chi tiết RQ2 ở Chương 4.
+Hai đường tốc độ gặp nhau ở L ≈ 4.096 (tỷ lệ Mamba/Transformer 0,99); ở L = 8.192 và 16.384 (bench khám phá), Mamba nhanh hơn 1,42 và 2,45 lần. Ở L ngắn, Transformer nhanh hơn vì attention của PyTorch được tối ưu tốt cho chuỗi ngắn, còn mỗi block Mamba gọi nhiều kernel nhỏ. Chi tiết Câu hỏi 2 ở Chương 4.
 
 ## Tài liệu trích dẫn trong chương
 - Gu, A., & Dao, T. (2023). *Mamba: Linear-Time Sequence Modeling with Selective State Spaces*. arXiv:2312.00752.

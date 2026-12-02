@@ -1,4 +1,4 @@
-"""Đo tốc độ – bộ nhớ khi huấn luyện (RQ2). Owner: ĐG.
+"""Đo tốc độ – bộ nhớ khi huấn luyện (Câu hỏi 2). Owner: ĐG.
 
 Chạy (Kaggle, GPU T4):
     python bench.py                                           # 2 model × L ∈ {256, 1024, 4096}, B = batch_chars // L

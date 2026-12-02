@@ -49,7 +49,7 @@ Beam search nhân trạng thái thành 5 nhánh. Với Mamba, mỗi nhánh là m
 
 ## 3.7. Demo bàn phím
 
-Demo minh họa RQ3 bằng một bàn phím chạy thật: một ô nhập văn bản; sau mỗi lần gõ, giao diện hiện song song 3 gợi ý của Mamba và 3 gợi ý của Transformer kèm thời gian phản hồi; bấm một gợi ý để chèn từ. Demo viết bằng Gradio, chạy trên CPU (mặc định 1 luồng, như điều kiện đo RQ3), dùng checkpoint có val BPC tốt nhất của mỗi mô hình ở L = 1.024 (Q15).
+Demo minh họa Câu hỏi 3 bằng một bàn phím chạy thật: một ô nhập văn bản; sau mỗi lần gõ, giao diện hiện song song 3 gợi ý của Mamba và 3 gợi ý của Transformer kèm thời gian phản hồi; bấm một gợi ý để chèn từ. Demo viết bằng Gradio, chạy trên CPU (mặc định 1 luồng, như điều kiện đo cho Câu hỏi 3), dùng checkpoint có val BPC tốt nhất của mỗi mô hình ở L = 1.024 (Q15).
 
 ### 3.7.1. Thiết kế
 

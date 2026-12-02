@@ -31,7 +31,7 @@ Tỷ lệ Mamba / Transformer từng lần: L = 8.192: 1,52 · 1,42 · 1,36; L =
 | 4 | 86.439 · 1.424 | 83.383 · 1.424 |
 | 8 | 87.243 · 2.732 | 82.254 · 2.661 |
 
-**Nhận xét sơ bộ (RQ2)**
+**Nhận xét sơ bộ (Câu hỏi 2)**
 - Khi L tăng 256 → 16.384: Transformer chậm dần (138k → 120k → 81k → 59k → 34k ký tự/s, tức ≈ tỉ lệ nghịch với L ở L lớn — chi phí attention O(L²) trên mỗi chuỗi), Mamba tăng rồi đi ngang ≈ 80–85k từ L = 1.024 (chi phí O(L)). Điểm giao ≈ L = 4.096; ở L = 8.192 Mamba nhanh gấp 1,4 lần, ở L = 16.384 gấp 2,45 lần.
 - Ở L ≤ 1.024 Transformer nhanh hơn (gấp 2 ở L = 256): trên T4, attention ngắn rẻ hơn selective scan.
 - Bộ nhớ huấn luyện gần như không đổi theo L và bằng nhau giữa 2 model (≈ 2,7 GB): attention memory-efficient chỉ tốn bộ nhớ tuyến tính theo L, và số ký tự mỗi bước cố định. Kể cả ở L = 16.384 bộ nhớ vẫn ≈ 2,7 GB cho cả 2 model: khác biệt O(L²) của attention không thể hiện ở bộ nhớ huấn luyện khi dùng kernel này, chỉ thể hiện ở thời gian.

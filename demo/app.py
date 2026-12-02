@@ -5,13 +5,13 @@ Transformer kèm thời gian phản hồi (ms); bấm vào gợi ý để chèn 
 
 Chạy (thư mục gốc repo, CPU là đủ; Mamba tự dùng backend torch khi không có GPU):
     pip install torch numpy pyyaml gradio
-    python -m demo.app                                    # checkpoint theo Q15, CPU 1 luồng như đo RQ3
+    python -m demo.app                                    # checkpoint theo Q15, CPU 1 luồng như đo cho Câu hỏi 3
     python -m demo.app --threads 4                        # nhanh hơn trên laptop nhiều nhân
     python -m demo.app --mamba_ctx 1024                   # Mamba cũng chỉ nhìn 1.024 ký tự cuối (như lúc chấm Top-k)
     python -m demo.app --share                            # trên Kaggle: tạo link công khai tạm thời
 
 Mỗi model giữ ngữ cảnh giữa các lần gõ (demo/live.py): gõ thêm 1 ký tự chỉ tốn 1 step, Backspace / Telex quay lui vài
-ký tự, nên số ms hiển thị là độ trễ 1 phím như RQ3 (step + 3 gợi ý). Ngữ cảnh mặc định: Mamba giữ toàn bộ văn bản trong
+ký tự, nên số ms hiển thị là độ trễ 1 phím như Câu hỏi 3 (step + 3 gợi ý). Ngữ cảnh mặc định: Mamba giữ toàn bộ văn bản trong
 trạng thái cố định; Transformer nhìn 1.024 ký tự cuối (vượt L thì hỏng, Hình 5) — văn bản dài hơn thì mỗi phím phải nạp
 lại cả cửa sổ.
 """
@@ -105,7 +105,7 @@ def main():
     ap.add_argument("--transformer", default=DEFAULT_CKPT["Transformer"])
     ap.add_argument("--mamba_ctx", type=int, default=0, help="số ký tự cuối Mamba được nhìn (0 = toàn bộ văn bản)")
     ap.add_argument("--transformer_ctx", type=int, default=1024, help="số ký tự cuối Transformer được nhìn (= L)")
-    ap.add_argument("--threads", type=int, default=1, help="số luồng CPU (1 = như đo RQ3)")
+    ap.add_argument("--threads", type=int, default=1, help="số luồng CPU (1 = như đo cho Câu hỏi 3)")
     ap.add_argument("--port", type=int, default=7860)
     ap.add_argument("--share", action="store_true")
     args = ap.parse_args()

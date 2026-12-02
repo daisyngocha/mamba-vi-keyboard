@@ -10,7 +10,7 @@ Sinh từng bước (tuần 2, issue #22 MB, #23 TF) — lớp con cài `init_st
     state = model.init_state(batch_size, device)      # trạng thái rỗng (Mamba: conv/ssm state; Transformer: KV cache)
     logits, state = model.step(token, state)           # token: int64 (B,) -> logits (B, vocab_size)
     logits, state = model.prefill(x)                   # x: (B, T) -> logits ở vị trí cuối; mặc định lặp step()
-    model.state_nbytes(state)                          # số byte của trạng thái (RQ3: bộ nhớ khi gợi ý)
+    model.state_nbytes(state)                          # số byte của trạng thái (Câu hỏi 3: bộ nhớ khi gợi ý)
     state = model.reorder_state(state, idx)            # chọn lại / nhân bản chuỗi theo idx (beam search của ĐG)
 Quy ước state (để reorder_state dùng chung được): mọi tensor trong state có chiều batch ở dim 0;
 giá trị không phải tensor (vd vị trí hiện tại của Transformer) là số dùng chung cho cả batch.

@@ -6,7 +6,7 @@ Hai tình huống, mỗi model dùng đúng LiveContext như demo/app.py (Mamba 
 Mỗi phím = cập nhật ngữ cảnh + 3 gợi ý (beam 5), như số ms hiển thị trong demo. Báo trung vị qua các phím, lặp --runs lần.
 
 Chạy (thư mục gốc repo):
-    python -m scripts.demo_latency                    # CPU 1 luồng như RQ3, ghi figures/demo_latency.md
+    python -m scripts.demo_latency                    # CPU 1 luồng như Câu hỏi 3, ghi figures/demo_latency.md
     python -m scripts.demo_latency --threads 4        # máy demo nhiều nhân
 """
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Chấm một checkpoint cho RQ1: BPC test, Top-1 / Top-3 trên typing_sim.jsonl và KSR (tỷ lệ tiết kiệm phím gõ).
+"""Chấm một checkpoint cho Câu hỏi 1: BPC test, Top-1 / Top-3 trên typing_sim.jsonl và KSR (tỷ lệ tiết kiệm phím gõ).
 Owner: ĐG (Ngô Thị Thanh Hằng). Issue #24.
 
 Đúng theo docs/eval_spec.md mục 1, 3–4:

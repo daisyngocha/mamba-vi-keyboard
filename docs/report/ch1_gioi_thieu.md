@@ -35,9 +35,9 @@ Nhóm xây mô hình gợi ý từ tiếng Việt cho bàn phím với hai chứ
 
 Với cùng số tham số và cùng dữ liệu:
 
-- **RQ1 – Độ chính xác.** Gợi ý của Mamba có chính xác bằng Transformer không?
-- **RQ2 – Chi phí huấn luyện.** Tốc độ huấn luyện và bộ nhớ thay đổi ra sao khi độ dài ngữ cảnh huấn luyện tăng dần?
-- **RQ3 – Chạy trên thiết bị.** Mô hình nào phù hợp hơn để chạy trên thiết bị, xét độ trễ mỗi lần gõ phím và bộ nhớ khi văn bản đã gõ dài dần?
+- **Câu hỏi 1 – Độ chính xác.** Gợi ý của Mamba có chính xác bằng Transformer không?
+- **Câu hỏi 2 – Chi phí huấn luyện.** Tốc độ huấn luyện và bộ nhớ thay đổi ra sao khi độ dài ngữ cảnh huấn luyện tăng dần?
+- **Câu hỏi 3 – Chạy trên thiết bị.** Mô hình nào phù hợp hơn để chạy trên thiết bị, xét độ trễ mỗi lần gõ phím và bộ nhớ khi văn bản đã gõ dài dần?
 
 Ngoài ba câu hỏi chính, nhóm làm thêm các thí nghiệm khám phá để giải thích kết quả: ngữ cảnh dài có giúp gợi ý tốt hơn không, mô hình nào ngoại suy được khi văn bản dài hơn độ dài lúc huấn luyện, và mô hình sai ở loại lỗi nào.
 
@@ -45,9 +45,9 @@ Ngoài ba câu hỏi chính, nhóm làm thêm các thí nghiệm khám phá đ�
 
 | Câu hỏi | Thí nghiệm | Chỉ số chính | Mục |
 |---|---|---|---|
-| RQ1 | Chấm 10 lượt huấn luyện (2 mô hình × L ∈ {256; 1.024; 4.096}, 3 seed ở L = 1.024) trên tập kiểm tra | BPC, Top-1/Top-3 cho chức năng (a), (b), tỷ lệ tiết kiệm phím gõ (KSR); kiểm định ghép cặp | 4.3 |
-| RQ2 | Đo bước huấn luyện theo L (256 → 16.384) và thời gian huấn luyện thực tế | Ký tự/giây, bộ nhớ GPU đỉnh, giờ GPU | 4.4 |
-| RQ3 | Nạp sẵn văn bản dài T (256 → 8.192 ký tự) rồi gõ tiếp 50 phím, trên GPU T4 và CPU 1 luồng | ms mỗi phím (cập nhật trạng thái + 3 gợi ý), kích thước trạng thái, kích thước mô hình | 4.5 |
+| Câu hỏi 1 | Chấm 10 lượt huấn luyện (2 mô hình × L ∈ {256; 1.024; 4.096}, 3 seed ở L = 1.024) trên tập kiểm tra | BPC, Top-1/Top-3 cho chức năng (a), (b), tỷ lệ tiết kiệm phím gõ (KSR); kiểm định ghép cặp | 4.3 |
+| Câu hỏi 2 | Đo bước huấn luyện theo L (256 → 16.384) và thời gian huấn luyện thực tế | Ký tự/giây, bộ nhớ GPU đỉnh, giờ GPU | 4.4 |
+| Câu hỏi 3 | Nạp sẵn văn bản dài T (256 → 8.192 ký tự) rồi gõ tiếp 50 phím, trên GPU T4 và CPU 1 luồng | ms mỗi phím (cập nhật trạng thái + 3 gợi ý), kích thước trạng thái, kích thước mô hình | 4.5 |
 | Khám phá | Ngoại suy độ dài; BPC từng đoạn theo mức lặp; độ nhạy ngân sách huấn luyện; phân loại lỗi | Top-3, BPC theo ngữ cảnh khi gợi ý; Δ BPC theo nhóm; tỷ lệ từng loại lỗi | 4.6, 4.8 |
 
 ## 1.5. Phạm vi và giới hạn
@@ -69,7 +69,7 @@ Mã nguồn: github.com/daisyngocha/mamba-vi-keyboard. Mọi thư viện, dữ l
 
 ## 1.7. Bố cục báo cáo
 
-Chương 2 tóm tắt cơ sở lý thuyết cần để đọc kết quả: mô hình ngôn ngữ mức ký tự, Transformer, mô hình không gian trạng thái và Mamba. Chương 3 trình bày dữ liệu, hai mô hình, cách sinh gợi ý và demo. Chương 4 mô tả thiết lập thực nghiệm và trả lời RQ1–RQ3, kèm các thí nghiệm khám phá và phân tích lỗi. Chương 5 nêu kết luận, hạn chế và hướng phát triển.
+Chương 2 tóm tắt cơ sở lý thuyết cần để đọc kết quả: mô hình ngôn ngữ mức ký tự, Transformer, mô hình không gian trạng thái và Mamba. Chương 3 trình bày dữ liệu, hai mô hình, cách sinh gợi ý và demo. Chương 4 mô tả thiết lập thực nghiệm và trả lời Câu hỏi 1–3, kèm các thí nghiệm khám phá và phân tích lỗi. Chương 5 nêu kết luận, hạn chế và hướng phát triển.
 
 ## Tài liệu trích dẫn trong chương
 - Gu, A., & Dao, T. (2023). *Mamba: Linear-Time Sequence Modeling with Selective State Spaces*. arXiv:2312.00752.

@@ -12,7 +12,7 @@ Khởi tạo kiểu GPT-2: Linear ~ N(0, 0.02), phép chiếu về residual (att
 Sinh từng bước (tuần 2, issue #23) — giao diện ở models/base.py:
     state = {"pos": số ký tự đã nạp (int), "kv": [(k, v) mỗi layer, dạng (B, n_head, pos, head_dim)]}; batch ở dim 0.
     KV cache LỚN DẦN: mỗi bước nối thêm 1 vị trí (không cấp phát trước) để state_nbytes phản ánh đúng bộ nhớ
-        = 2 · n_layer · pos · d_model · byte (≈ 6 KB/ký tự ở fp16, 12 KB ở fp32) — đối lập với state cố định của Mamba (RQ3).
+        = 2 · n_layer · pos · d_model · byte (≈ 6 KB/ký tự ở fp16, 12 KB ở fp32) — đối lập với state cố định của Mamba (Câu hỏi 3).
     RoPE khi sinh: q, k của ký tự mới xoay theo vị trí TUYỆT ĐỐI offset = pos (không phải 0); k lưu trong cache đã xoay.
     Attention khi step: 1 query nhìn toàn bộ cache (gồm chính nó) -> KHÔNG dùng is_causal (với L_q = 1 is_causal sẽ
         che sai, chỉ giữ vị trí đầu tiên). is_causal chỉ dùng trong forward / prefill (q và k cùng độ dài).

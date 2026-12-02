@@ -1,4 +1,4 @@
-"""BPC trên toàn bộ test.bin (RQ1) — đúng docs/eval_spec.md mục 1. Issue #24.
+"""BPC trên toàn bộ test.bin (Câu hỏi 1) — đúng docs/eval_spec.md mục 1. Issue #24.
 
 - Cắt test.bin thành các cửa sổ KHÔNG chồng nhau dài L: cửa sổ i có đầu vào ids[iL : (i+1)L], nhãn
   ids[iL+1 : (i+1)L+1] -> mỗi ký tự được chấm đúng 1 lần (trừ ký tự đầu tiên của file), bỏ phần dư cuối.

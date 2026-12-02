@@ -5,11 +5,11 @@ số dưới đây là GPU Tesla T4, fp16, 200 triệu ký tự huấn luyện m
 
 ## 1. Đã có
 
-10/10 lượt huấn luyện đạt kiểm tra sức khỏe (`figures/runs_summary.md`); RQ1 chấm đủ 10 lượt (BPC toàn bộ test,
-Top-1/Top-3 trên 2.000 vị trí, KSR trên 50 đoạn, phân loại lỗi); RQ2 từ `bench.py` + thời gian huấn luyện thực tế;
-RQ3 trên T4 cho cặp L1024 seed 0. Tổng giờ GPU huấn luyện: 6,16 giờ (10 lượt).
+10/10 lượt huấn luyện đạt kiểm tra sức khỏe (`figures/runs_summary.md`); Câu hỏi 1 chấm đủ 10 lượt (BPC toàn bộ test,
+Top-1/Top-3 trên 2.000 vị trí, KSR trên 50 đoạn, phân loại lỗi); Câu hỏi 2 từ `bench.py` + thời gian huấn luyện thực tế;
+Câu hỏi 3 trên T4 cho cặp L1024 seed 0. Tổng giờ GPU huấn luyện: 6,16 giờ (10 lượt).
 
-## 2. RQ1 — Độ chính xác
+## 2. Câu hỏi 1 — Độ chính xác
 
 **Bảng A.** Trung bình (L = 1.024: mean ± std qua 3 seed)
 
@@ -39,7 +39,7 @@ RQ3 trên T4 cho cặp L1024 seed 0. Tổng giờ GPU huấn luyện: 6,16 giờ
 - **Lỗi dấu và hoa/thường rất ít**: < 1,5% ca Top-1 sai ở mọi lượt; khi sai, model chọn hẳn từ khác. ≈ 1/4 ca sai có từ đúng viết hoa (tên riêng, đầu câu).
 - BPC từng cửa sổ (L256): Mamba tốt hơn ở 55,6% cửa sổ, Transformer thắng đậm ở đoạn khó (Mamba BPC > 2,5: Δ −0,23). Giả thuyết: attention chép lại chuỗi đã có trong ngữ cảnh — **chờ Thu Hằng chạy `evaluate/compare_windows.py`** (đặc trưng `copy8`).
 
-## 3. RQ2 — Huấn luyện theo L (`figures/rq2_table.md`)
+## 3. Câu hỏi 2 — Huấn luyện theo L (`figures/rq2_table.md`)
 
 | L | Transformer ký tự/s | Mamba ký tự/s | Mamba / Transformer | Giờ GPU thực tế T / M |
 |---|---|---|---|---|
@@ -51,7 +51,7 @@ RQ3 trên T4 cho cặp L1024 seed 0. Tổng giờ GPU huấn luyện: 6,16 giờ
 
 Tốc độ Mamba gần như không đổi theo L, Transformer giảm dần; hai đường gặp nhau ở L ≈ 4.096, vượt đó Mamba nhanh hơn. Bộ nhớ đỉnh ≈ 2,7 GB ở cả hai và mọi L (batch theo ký tự cố định; Transformer dùng memory-efficient attention). Kỳ vọng "L tăng thì Mamba nhanh hơn" đúng, nhưng điểm giao ở L ≈ 4.096 với model 7,2M tham số trên T4.
 
-## 4. RQ3 — Gợi ý khi văn bản đã gõ dài dần (`figures/rq3_table.md`, T4)
+## 4. Câu hỏi 3 — Gợi ý khi văn bản đã gõ dài dần (`figures/rq3_table.md`, T4)
 
 | T | Transformer ms/phím (step) | Mamba ms/phím (step) | Bộ nhớ đỉnh T / M (MB) | State T / M (MB) |
 |---|---|---|---|---|
@@ -67,13 +67,13 @@ Tốc độ Mamba gần như không đổi theo L, Transformer giảm dần; hai
 
 1. Với ngân sách 200 triệu ký tự và 7,2M tham số, **Transformer chính xác hơn Mamba ở L ≥ 1.024**; Mamba **huấn luyện nhanh hơn từ L ≈ 4.096** và **tốn ít bộ nhớ khi gợi ý**. Thông điệp báo cáo là trade-off, không phải "Mamba thắng" — Mô tả bài toán mục 7: kết quả khác kỳ vọng cũng là phát hiện cần phân tích.
 2. Vì sao Mamba không tận dụng được ngữ cảnh dài? Hướng kiểm tra: `compare_windows` (copy8), ngoại suy `--l_ctx` cho checkpoint L1024, (tùy chọn) 2 lượt L256 × 400M ký tự (Q10).
-3. RQ3 cần số đo CPU để trả lời câu "phù hợp hơn cho bàn phím trên thiết bị".
+3. Câu hỏi 3 cần số đo CPU để trả lời câu "phù hợp hơn cho bàn phím trên thiết bị".
 
 ## 6. Đề xuất kế hoạch tuần 3 (04–10/12) — chốt trong họp
 
 | Việc | Người | Ghi chú |
 |---|---|---|
-| RQ3 trên CPU 1 luồng: `evaluate.latency --device cpu --threads 1` cho cặp L1024 s0 | Tiến Dũng | Kaggle CPU; T ∈ {256…4.096} nếu 8.192 quá lâu |
+| Câu hỏi 3 trên CPU 1 luồng: `evaluate.latency --device cpu --threads 1` cho cặp L1024 s0 | Tiến Dũng | Kaggle CPU; T ∈ {256…4.096} nếu 8.192 quá lâu |
 | Ngoại suy độ dài: `evaluate.ksr --l_ctx 2048/4096 --skip_ksr` cho cặp L1024 s0 | Duyên Hà | Thí nghiệm khám phá mục 6 |
 | Chạy `compare_windows` L256, L1024; viết phân tích lỗi + cửa sổ khó | Thu Hằng | Chương 4 phần khám phá |
 | Demo bàn phím (`demo/app.py`), video 30–45 giây | Thanh Hằng | Slide 8 |
@@ -82,11 +82,11 @@ Tốc độ Mamba gần như không đổi theo L, Transformer giảm dần; hai
 
 ## 7. Kết quả mới (30/11) — làm sớm từ kế hoạch tuần 3
 
-Ba thí nghiệm tuần 3 đã xong ngày 30/11 (PR #65–#69): RQ3 trên CPU, ngoại suy độ dài, cửa sổ khó (copy8). Hình và bảng
+Ba thí nghiệm tuần 3 đã xong ngày 30/11 (PR #65–#69): Câu hỏi 3 trên CPU, ngoại suy độ dài, cửa sổ khó (copy8). Hình và bảng
 sinh bởi `notebooks/figures.ipynb`: `fig4_latency_vs_T_cpu1t.png`, `rq3_summary.md`, `fig5_extrapolation.png`,
 `extrapolation_table.md`, `fig6_delta_bpc_by_copy8.png`, `copy8_table.md`.
 
-### 7.1. RQ3 trên CPU 1 luồng: lợi thế của Mamba hiện rõ
+### 7.1. Câu hỏi 3 trên CPU 1 luồng: lợi thế của Mamba hiện rõ
 
 CPU Kaggle Intel Xeon 2,0 GHz, 1 luồng, fp32, batch 1; cặp L1024 s0; trung bình 2 lần đo (lệch ≤ 11%, phần lớn < 5%).
 ms/phím = step + 3 gợi ý (beam 5), trung vị 50 phím (`figures/rq3_summary.md`):
@@ -118,7 +118,7 @@ Cặp L1024 s0, Kaggle T4 fp16; Top-k trên cùng 2.000 vị trí (`figures/extr
 | 4.096 | 1,605 | 0,593 | 4,044 | 0,155 |
 
 - Transformer với RoPE không ngoại suy được: vượt L thì Top-3 rơi từ 60% xuống 16%. Mamba ổn định, BPC còn giảm nhẹ.
-- **Hệ quả cho RQ3**: trên thiết bị, Transformer bắt buộc cắt ngữ cảnh về L ký tự cuối → con số thực tế của nó trên CPU là
+- **Hệ quả cho Câu hỏi 3**: trên thiết bị, Transformer bắt buộc cắt ngữ cảnh về L ký tự cuối → con số thực tế của nó trên CPU là
   khoảng 250 ms/phím (T = 1.024), chậm hơn Mamba 5,7 lần; KV cache khi đó bị chặn ở L nhưng phải tính lại khi cửa sổ
   trượt. Câu "bộ nhớ Transformer tăng mãi theo văn bản" trong báo cáo cần sửa cho chính xác theo ý này.
 

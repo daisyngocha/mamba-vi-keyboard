@@ -27,9 +27,9 @@ Chủ trì: TN (Lê Thị Ngọc Hà). Tài liệu đi kèm: `docs/results_week2
 | Hạng mục | Trạng thái | Bằng chứng |
 |---|---|---|
 | 10 lượt huấn luyện 200M ký tự | Xong, 10/10 đạt kiểm tra sức khỏe, 6,16 giờ GPU | `figures/runs_summary.md` |
-| RQ1: BPC test, Top-k, KSR, lỗi, kiểm định ghép cặp | Xong cả 10 lượt | Bảng 3, 4 `figures.ipynb`; PR #57, #59 |
-| RQ2: bench theo L + giờ GPU thực tế | Xong | Bảng 2, Hình 3 |
-| RQ3 trên T4 và CPU 1 luồng (cặp L1024 s0) | Xong | Bảng 5, 5b, Hình 4; PR #65, #66, #69 |
+| Câu hỏi 1: BPC test, Top-k, KSR, lỗi, kiểm định ghép cặp | Xong cả 10 lượt | Bảng 3, 4 `figures.ipynb`; PR #57, #59 |
+| Câu hỏi 2: bench theo L + giờ GPU thực tế | Xong | Bảng 2, Hình 3 |
+| Câu hỏi 3 trên T4 và CPU 1 luồng (cặp L1024 s0) | Xong | Bảng 5, 5b, Hình 4; PR #65, #66, #69 |
 | Ngoại suy độ dài `l_ctx` 2.048 / 4.096 | Xong | Bảng 6, Hình 5; PR #67 |
 | Cửa sổ khó (copy8) | Xong | Bảng 7, Hình 6; PR #68 |
 | Demo bàn phím (2 mô hình, CPU, giữ ngữ cảnh khi gõ) | Xong; video 46 giây, số đo theo video (Q20) | PR #69, #72, #79; `demo/demo_mamba_transformer_45s.mp4` |
@@ -40,7 +40,7 @@ Chủ trì: TN (Lê Thị Ngọc Hà). Tài liệu đi kèm: `docs/results_week2
 
 ## 2. Ba kết quả mới (`results_week2.md` mục 7)
 
-1. **RQ3 trên CPU:** Mamba 43–50 ms mỗi phím ở mọi độ dài văn bản; Transformer tăng từ 96 ms (T = 256) lên 249 ms
+1. **Câu hỏi 3 trên CPU:** Mamba 43–50 ms mỗi phím ở mọi độ dài văn bản; Transformer tăng từ 96 ms (T = 256) lên 249 ms
    (T = 1.024) và 2.286 ms (T = 8.192). Trên T4 cả hai phẳng vì giới hạn ở chi phí khởi chạy kernel.
 2. **Ngoại suy:** Transformer vượt L lúc huấn luyện thì hỏng (Top-3 60% → 16%), Mamba giữ nguyên. Hệ quả: trên thiết bị
    Transformer phải cắt ngữ cảnh về L.
@@ -69,7 +69,7 @@ Mỗi người giải thích một kết quả **không phải phần mình vi�
 
 | Người trình bày | Giải thích | Câu hỏi vặn gợi ý |
 |---|---|---|
-| Thu Hằng | RQ3 trên CPU (Hình 4 cpu1t, Bảng 5b) | Vì sao trên T4 hai đường phẳng mà trên CPU thì không? |
+| Thu Hằng | Câu hỏi 3 trên CPU (Hình 4 cpu1t, Bảng 5b) | Vì sao trên T4 hai đường phẳng mà trên CPU thì không? |
 | Tiến Dũng | Ngoại suy (Hình 5) | Vì sao RoPE không ngoại suy được, còn Mamba thì được? |
 | Duyên Hà | copy8 (Hình 6) | Vì sao trạng thái cố định khó chép lại chuỗi đã gặp xa? |
 | Thanh Hằng | Phân tích lỗi (Bảng 4) | Vì sao gần như không có lỗi dấu thanh? |
@@ -84,11 +84,11 @@ trình bày, trả lời được câu hỏi về phần đó.
 
 | Người | Mục báo cáo | Slide trình bày | Câu Q&A | Hạn chỉnh sửa |
 |---|---|---|---|---|
-| Ngọc Hà | Chương 1, 3.1, 3.5, 4.1–4.2, 4.6.4, 4.10, Chương 5 | Mở đầu, RQ–thiết kế, kết luận | Kết luận khi Transformer chính xác hơn; Mamba chưa học đủ? | 07/12 |
+| Ngọc Hà | Chương 1, 3.1, 3.5, 4.1–4.2, 4.6.4, 4.10, Chương 5 | Mở đầu, câu hỏi–thiết kế, kết luận | Kết luận khi Transformer chính xác hơn; Mamba chưa học đủ? | 07/12 |
 | Thu Hằng | 3.2 Dữ liệu, 4.6.3 copy8, 4.8 Phân tích lỗi | Dữ liệu; copy8 + lỗi | Mức ký tự, chữ hoa; tập mô phỏng; copy8 | 07/12 |
-| Tiến Dũng | 3.4 Mamba, 4.5 RQ3 | Hai mô hình (phần Mamba); RQ3 | Cài Mamba, backend; GPU vs CPU | 07/12 |
+| Tiến Dũng | 3.4 Mamba, 4.5 Câu hỏi 3 | Hai mô hình (phần Mamba); Câu hỏi 3 | Cài Mamba, backend; GPU vs CPU | 07/12 |
 | Duyên Hà | 3.3 Transformer, 4.6.2 Ngoại suy | Hai mô hình (phần Transformer); ngoại suy | So sánh công bằng; RoPE | 07/12 |
-| Thanh Hằng | 3.6–3.7 Gợi ý, demo; 4.3 RQ1; 4.4 RQ2; 4.6.1; 4.9 | RQ1, RQ2, demo | KSR; ổn định seed; điện thoại | 07/12 |
+| Thanh Hằng | 3.6–3.7 Gợi ý, demo; 4.3 Câu hỏi 1; 4.4 Câu hỏi 2; 4.6.1; 4.9 | Câu hỏi 1, Câu hỏi 2, demo | KSR; ổn định seed; điện thoại | 07/12 |
 
 **Slide:** ý chính từng slide và người trình bày ở `docs/slides_outline.md`; khung slide draft (artifact, link trong
 nhóm chat). Mỗi người góp ý slide của mình trước **06/12**.

@@ -1,4 +1,4 @@
-"""Độ trễ và bộ nhớ khi gợi ý theo độ dài văn bản đã gõ (RQ3). Owner: MB (Tiến Dũng). docs/eval_spec.md mục 5.
+"""Độ trễ và bộ nhớ khi gợi ý theo độ dài văn bản đã gõ (Câu hỏi 3). Owner: MB (Tiến Dũng). docs/eval_spec.md mục 5.
 
 Với mỗi T ∈ {256, 512, 1.024, 2.048, 4.096, 8.192}:
 - Ngữ cảnh = T ký tự của test.bin đứng ngay TRƯỚC vị trí S cố định; nạp trước bằng prefill() (cho cùng state với
@@ -102,7 +102,7 @@ def main():
     from evaluate.common import find_checkpoint, load_run
     from train import out_dir
 
-    ap = argparse.ArgumentParser(description="Độ trễ / bộ nhớ khi gợi ý theo độ dài văn bản đã gõ (RQ3)")
+    ap = argparse.ArgumentParser(description="Độ trễ / bộ nhớ khi gợi ý theo độ dài văn bản đã gõ (Câu hỏi 3)")
     ap.add_argument("--run")
     ap.add_argument("--ckpt")
     ap.add_argument("--checkpoint_dir", default="checkpoints")

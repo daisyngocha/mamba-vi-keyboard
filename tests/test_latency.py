@@ -1,4 +1,4 @@
-"""evaluate/latency.py (RQ3, eval_spec mục 5) — model nhỏ, chạy trên DEVICE (CPU hoặc GPU)."""
+"""evaluate/latency.py (Câu hỏi 3, eval_spec mục 5) — model nhỏ, chạy trên DEVICE (CPU hoặc GPU)."""
 import math
 
 import numpy as np

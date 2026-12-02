@@ -7,8 +7,8 @@
 > | Mục | Người viết | Người review | Trạng thái |
 > |---|---|---|---|
 > | 4.1–4.2 Thiết lập, chỉ số | Ngọc Hà | Thanh Hằng | nháp 01/12 |
-> | 4.3 RQ1, 4.4 RQ2 | Thanh Hằng | Ngọc Hà | nháp 01/12 |
-> | 4.5 RQ3 | Tiến Dũng | Duyên Hà | nháp 01/12 |
+> | 4.3 Câu hỏi 1, 4.4 Câu hỏi 2 | Thanh Hằng | Ngọc Hà | nháp 01/12 |
+> | 4.5 Câu hỏi 3 | Tiến Dũng | Duyên Hà | nháp 01/12 |
 > | 4.6 Khám phá | Duyên Hà (4.6.2), Thu Hằng (4.6.3), Ngọc Hà (4.6.4) | chéo | nháp 01/12 |
 > | 4.8 Phân tích lỗi | Thu Hằng | Tiến Dũng | nháp 01/12 |
 > | 4.9 Demo | Thanh Hằng | Ngọc Hà | nháp 01/12; số đo, Hình 4.6 lấy từ video demo (Q20) |
@@ -20,7 +20,7 @@
 
 **Bảng 4.1.** Môi trường thực nghiệm
 
-| Hạng mục | Huấn luyện, đánh giá chất lượng, RQ2, RQ3 (GPU) | RQ3 trên CPU | Demo |
+| Hạng mục | Huấn luyện, đánh giá chất lượng, Câu hỏi 2, Câu hỏi 3 (GPU) | Câu hỏi 3 trên CPU | Demo |
 |---|---|---|---|
 | Phần cứng | Kaggle, 1 GPU NVIDIA Tesla T4 (16 GB) | Kaggle, Intel Xeon 2,0 GHz, **1 luồng** | Laptop Dell Vostro 14 5410 (máy quay video demo), Intel Core i5-11320H 3,2 GHz, RAM 16 GB, Windows; demo chạy **1 luồng** (mặc định `demo.app`) |
 | Độ chính xác số | fp16 (autocast + GradScaler khi huấn luyện; autocast khi đánh giá) | fp32 | fp32 |
@@ -34,7 +34,7 @@ Mọi số đo tốc độ trên GPU lấy trên cùng loại GPU (T4) và ghi t
 | Loại | Biến | Giá trị |
 |---|---|---|
 | Biến chính | Độ dài ngữ cảnh khi huấn luyện L | 256 · 1.024 · 4.096 ký tự |
-| Biến khi đo RQ3 | Độ dài văn bản đã gõ T | 256 · 512 · 1.024 · 2.048 · 4.096 · 8.192 ký tự |
+| Biến khi đo cho Câu hỏi 3 | Độ dài văn bản đã gõ T | 256 · 512 · 1.024 · 2.048 · 4.096 · 8.192 ký tự |
 | Khám phá | Ngữ cảnh khi gợi ý `l_ctx` (mô hình train ở L = 1.024) | 1.024 · 2.048 · 4.096 ký tự |
 | Khám phá | Ngân sách huấn luyện (L = 256, seed 0) | 200 triệu · 400 triệu ký tự (Q16) |
 | Lặp lại | Seed | 0, 1, 2 ở L = 1.024; seed 0 ở L khác |
@@ -69,8 +69,8 @@ Cả 10 lượt chính chạy đủ 6.103 bước (2 lượt 400M: 12.207 bướ
 | Chất lượng mô hình | BPC (bits per character) | Số bit trung bình để mã hóa 1 ký tự, công thức dưới | Toàn bộ tập kiểm tra, 1.002.118 ký tự, cửa sổ không chồng dài L | Thấp |
 | Độ chính xác gợi ý | Top-1, Top-3 | Tỷ lệ vị trí mà từ đúng là gợi ý số 1 / nằm trong 3 gợi ý; khớp chính xác cả hoa thường | 2.000 vị trí mô phỏng gõ phím (1.000 chức năng a, 1.000 chức năng b) | Cao |
 | Lợi ích cho người dùng | KSR (keystroke savings rate) | Gõ lại từng ký tự; từ đúng có trong 3 gợi ý thì chạm chọn (1 phím). KSR = (số ký tự − số phím thực bấm) / số ký tự | 50 đoạn ≈ 400 ký tự (19.932 ký tự) | Cao |
-| Chi phí huấn luyện (RQ2) | Ký tự/giây, bộ nhớ GPU đỉnh, giờ GPU | `bench.py`: bước huấn luyện đầy đủ, trung vị 10 lần; giờ GPU thực tế từ log | Token ngẫu nhiên; log huấn luyện | Cao / thấp / thấp |
-| Chạy trên thiết bị (RQ3) | ms mỗi phím, kích thước trạng thái, kích thước mô hình | Nạp sẵn T ký tự, gõ tiếp 55 ký tự, đo 50 phím: `step` (cập nhật trạng thái) + 3 gợi ý; trung vị và p90 | Văn bản tập kiểm tra trước vị trí cố định | Thấp |
+| Chi phí huấn luyện (Câu hỏi 2) | Ký tự/giây, bộ nhớ GPU đỉnh, giờ GPU | `bench.py`: bước huấn luyện đầy đủ, trung vị 10 lần; giờ GPU thực tế từ log | Token ngẫu nhiên; log huấn luyện | Cao / thấp / thấp |
+| Chạy trên thiết bị (Câu hỏi 3) | ms mỗi phím, kích thước trạng thái, kích thước mô hình | Nạp sẵn T ký tự, gõ tiếp 55 ký tự, đo 50 phím: `step` (cập nhật trạng thái) + 3 gợi ý; trung vị và p90 | Văn bản tập kiểm tra trước vị trí cố định | Thấp |
 | Lỗi đặc thù tiếng Việt | Tỷ lệ từng loại lỗi | Phân loại các ca Top-1 sai: dấu thanh, dấu chữ, viết hoa, chữ cái gốc | Các ca Top-1 sai trong 2.000 vị trí | — |
 
 ```latex
@@ -93,7 +93,7 @@ N là số ký tự được chấm. Do cửa sổ dài L không chồng nhau, n
 
 BPC không ghép theo từng cửa sổ L ký tự vì các cửa sổ kề nhau thuộc cùng bài viết, không độc lập, làm p nhỏ một cách giả tạo (Q12). Ở L = 1.024, kết luận "mô hình A tốt hơn B" chỉ khi Δ cùng dấu ở cả 3 seed và lớn hơn dao động giữa các seed của cùng một mô hình.
 
-## 4.3. RQ1 – Độ chính xác gợi ý
+## 4.3. Câu hỏi 1 – Độ chính xác gợi ý
 
 Câu hỏi: với cùng số tham số, cùng dữ liệu và cùng ngân sách huấn luyện, gợi ý của Mamba có chính xác bằng Transformer không. Mỗi lượt được chấm trên checkpoint cuối theo mục 4.2; ở L = 1.024 báo trung bình ± độ lệch chuẩn qua 3 seed.
 
@@ -132,7 +132,7 @@ Câu hỏi: với cùng số tham số, cùng dữ liệu và cùng ngân sách 
 
 **Không phải do Mamba chưa học đủ.** Huấn luyện gấp đôi (400 triệu ký tự) làm khoảng cách nới rộng về phía Transformer thay vì thu hẹp (mục 4.6.4). Lý do của khoảng cách được phân tích ở mục 4.6.3: Transformer chép lại được các chuỗi lặp trong ngữ cảnh.
 
-## 4.4. RQ2 – Chi phí huấn luyện theo độ dài ngữ cảnh
+## 4.4. Câu hỏi 2 – Chi phí huấn luyện theo độ dài ngữ cảnh
 
 Câu hỏi: tốc độ huấn luyện và bộ nhớ thay đổi thế nào khi độ dài chuỗi L tăng. Nhóm đo bằng `bench.py` (một bước huấn luyện đầy đủ gồm forward, backward và cập nhật tham số; 32.768 ký tự mỗi bước; trung vị 10 lần đo sau khởi động; T4, fp16) ở L từ 256 tới 16.384, và đối chiếu với thời gian huấn luyện thực tế của các lượt chính. L = 8.192 và 16.384 chỉ đo tốc độ, không huấn luyện.
 
@@ -158,7 +158,7 @@ Câu hỏi: tốc độ huấn luyện và bộ nhớ thay đổi thế nào khi
 
 **Bộ nhớ đỉnh gần như bằng nhau và không đổi theo L** (khoảng 2,7 GB). Hai lý do: số ký tự mỗi bước cố định (L tăng thì số chuỗi trong batch giảm), và Transformer dùng memory-efficient attention nên không lưu ma trận attention L × L. Lợi thế bộ nhớ lý thuyết của Mamba khi huấn luyện vì thế không thể hiện ở cấu hình này; bộ nhớ chỉ khác biệt rõ khi sinh gợi ý (mục 4.5).
 
-## 4.5. RQ3 – Khả năng chạy trên thiết bị
+## 4.5. Câu hỏi 3 – Khả năng chạy trên thiết bị
 
 Câu hỏi: khi văn bản đã gõ dài dần, độ trễ mỗi lần gõ phím và bộ nhớ của hai mô hình thay đổi ra sao. Nhóm đo trên cặp `mamba_L1024_s0`, `transformer_L1024_s0` theo `eval_spec` mục 5: nạp sẵn T ký tự của tập kiểm tra, rồi gõ tiếp cùng 55 ký tự cho mọi T (5 phím khởi động, đo 50 phím), batch 1. Mỗi phím gồm `step` (cập nhật trạng thái bằng ký tự mới) và sinh 3 gợi ý; hai phần được đo tách riêng. Độ trễ nghiên cứu ở đây không cắt ngữ cảnh: Transformer giữ KV cache dài T kể cả khi T lớn hơn L lúc huấn luyện. Chất lượng gợi ý khi T > L được xét riêng ở mục 4.6.2.
 
@@ -188,11 +188,11 @@ Trên GPU T4, bộ nhớ đỉnh khi gợi ý (gồm trọng số, trạng thái
 
 ![Hình 4.3a](../../figures/fig4_latency_vs_T.png)
 
-**Hình 4.3a.** RQ3 trên GPU T4, fp16: độ trễ mỗi phím (trái) và kích thước trạng thái (phải) theo T.
+**Hình 4.3a.** Câu hỏi 3 trên GPU T4, fp16: độ trễ mỗi phím (trái) và kích thước trạng thái (phải) theo T.
 
 ![Hình 4.3b](../../figures/fig4_latency_vs_T_cpu1t.png)
 
-**Hình 4.3b.** RQ3 trên CPU 1 luồng, fp32 (trục độ trễ thang log).
+**Hình 4.3b.** Câu hỏi 3 trên CPU 1 luồng, fp32 (trục độ trễ thang log).
 
 **Trên GPU T4, hai mô hình gần như phẳng theo T** (Mamba 32–37 ms, Transformer 21–32 ms mỗi phím) và Transformer còn nhanh hơn ở từng bước (`step` 4,5–4,9 ms so với 7,0–8,0 ms). Với mô hình 7,2 triệu tham số và batch 1, GPU không bị giới hạn bởi lượng phép tính mà bởi chi phí khởi chạy kernel: mỗi block Mamba gọi nhiều kernel nhỏ hơn một layer attention. Vì vậy GPU không phản ánh điều kiện của điện thoại.
 
@@ -245,7 +245,7 @@ Hệ quả cho ứng dụng đã nêu ở mục 4.5.3: trên thiết bị, Trans
 
 ### 4.6.3. Vì sao Transformer chính xác hơn ở ngữ cảnh dài: chép lại chuỗi lặp
 
-Kết quả RQ1 cho thấy Transformer có BPC thấp hơn Mamba 0,05–0,07 bit ở L ≥ 1.024. Để tìm chỗ khác biệt, nhóm so BPC của hai mô hình trên **từng cửa sổ** của tập kiểm tra (`evaluate/compare_windows.py`, cặp seed 0) và liên hệ với một đặc trưng của văn bản:
+Kết quả Câu hỏi 1 cho thấy Transformer có BPC thấp hơn Mamba 0,05–0,07 bit ở L ≥ 1.024. Để tìm chỗ khác biệt, nhóm so BPC của hai mô hình trên **từng cửa sổ** của tập kiểm tra (`evaluate/compare_windows.py`, cặp seed 0) và liên hệ với một đặc trưng của văn bản:
 
 - **copy8** = tỷ lệ vị trí trong cửa sổ mà chuỗi 8 ký tự kết thúc tại đó đã xuất hiện trước đó trong cùng cửa sổ, tức phần văn bản có thể chép lại từ ngữ cảnh (tên riêng lặp lại, danh sách, bảng).
 
@@ -330,7 +330,7 @@ Số đo lấy từ video demo quay trên laptop của nhóm (Bảng 4.1, CPU 1 
 | Lần dán đoạn 3.999 ký tự (nạp lại một lần) | 3.722 ms | 609 ms |
 | Gõ tiếp sau khi dán (6 lần cập nhật) | 60,5 ms/phím (40–91), trạng thái 0,45 MB | 381 ms/phím (345–556), KV cache 12 MB |
 
-Demo minh họa đúng kết quả RQ3. Với văn bản ngắn, hai mô hình đều phản hồi dưới 100 ms và Transformer nhanh hơn khoảng 2 lần. Khi văn bản dài, Mamba vẫn chỉ cần 1–2 bước cập nhật trạng thái mỗi lần gõ, còn Transformer (giới hạn 1.024 ký tự cuối theo mục 4.6.2) phải nạp lại cả cửa sổ ngữ cảnh mỗi phím nên chậm hơn khoảng 6 lần, vượt ngưỡng 100 ms của bàn phím. Đo lặp bằng `scripts/demo_latency.py` trên một máy Linux khác (Xeon 2,1 GHz, 1 luồng; `figures/demo_latency.md`) cho cùng xu hướng: sau khi dán, Mamba 35 ms và Transformer 359 ms mỗi phím.
+Demo minh họa đúng kết quả Câu hỏi 3. Với văn bản ngắn, hai mô hình đều phản hồi dưới 100 ms và Transformer nhanh hơn khoảng 2 lần. Khi văn bản dài, Mamba vẫn chỉ cần 1–2 bước cập nhật trạng thái mỗi lần gõ, còn Transformer (giới hạn 1.024 ký tự cuối theo mục 4.6.2) phải nạp lại cả cửa sổ ngữ cảnh mỗi phím nên chậm hơn khoảng 6 lần, vượt ngưỡng 100 ms của bàn phím. Đo lặp bằng `scripts/demo_latency.py` trên một máy Linux khác (Xeon 2,1 GHz, 1 luồng; `figures/demo_latency.md`) cho cùng xu hướng: sau khi dán, Mamba 35 ms và Transformer 359 ms mỗi phím.
 
 Đổi lại, **lần dán đoạn dài là lúc Mamba chậm**: nạp khoảng 4.000 ký tự mất 3,7 giây, gấp khoảng 6 lần Transformer. Trên CPU, Mamba chạy backend `torch` với vòng quét tuần tự theo từng ký tự (mục 3.4), còn Transformer xử lý cả cửa sổ song song và chỉ nạp 1.024 ký tự cuối. Chi phí này chỉ xảy ra một lần mỗi khi dán; trên GPU, kernel quét song song của `mamba-ssm` sẽ rút ngắn đáng kể. Trên bàn phím điện thoại, có thể nạp phần dán ở luồng nền trong khi vẫn cho người dùng gõ tiếp. Gợi ý trong demo giống hệt hàm gợi ý dùng khi chấm điểm (kiểm chứng bằng `tests/test_demo.py`).
 
@@ -340,9 +340,9 @@ Video demo: `demo/demo_mamba_transformer_45s.mp4` (46 giây, có chú thích, d�
 
 **Trả lời ba câu hỏi nghiên cứu.**
 
-- **RQ1:** Ở ngữ cảnh ngắn (L = 256) hai mô hình chính xác ngang nhau; ở L ≥ 1.024, Transformer chính xác hơn ổn định (BPC thấp hơn 0,05–0,07 bit, Top-3 cao hơn khoảng 1,5 điểm, KSR cao hơn khoảng 2 điểm). Khoảng cách không do Mamba chưa học đủ (mục 4.6.4) mà do Transformer chép lại được chuỗi lặp trong ngữ cảnh (mục 4.6.3).
-- **RQ2:** Mamba huấn luyện với tốc độ gần như không đổi theo L, Transformer chậm dần; Mamba chỉ nhanh hơn từ L ≈ 4.096. Bộ nhớ huấn luyện như nhau ở cấu hình của nhóm.
-- **RQ3:** Mamba phù hợp hơn để chạy trên thiết bị. Trên CPU 1 luồng, độ trễ mỗi phím của Mamba không đổi (43–50 ms), của Transformer tăng theo văn bản đã gõ (96 ms → 2,3 giây); trạng thái Mamba cố định 0,45 MB. Transformer còn không dùng được ngữ cảnh dài hơn L (mục 4.6.2), nên trên thiết bị phải cắt ngữ cảnh và vẫn chậm hơn Mamba 5,7 lần ở T = 1.024.
+- **Câu hỏi 1:** Ở ngữ cảnh ngắn (L = 256) hai mô hình chính xác ngang nhau; ở L ≥ 1.024, Transformer chính xác hơn ổn định (BPC thấp hơn 0,05–0,07 bit, Top-3 cao hơn khoảng 1,5 điểm, KSR cao hơn khoảng 2 điểm). Khoảng cách không do Mamba chưa học đủ (mục 4.6.4) mà do Transformer chép lại được chuỗi lặp trong ngữ cảnh (mục 4.6.3).
+- **Câu hỏi 2:** Mamba huấn luyện với tốc độ gần như không đổi theo L, Transformer chậm dần; Mamba chỉ nhanh hơn từ L ≈ 4.096. Bộ nhớ huấn luyện như nhau ở cấu hình của nhóm.
+- **Câu hỏi 3:** Mamba phù hợp hơn để chạy trên thiết bị. Trên CPU 1 luồng, độ trễ mỗi phím của Mamba không đổi (43–50 ms), của Transformer tăng theo văn bản đã gõ (96 ms → 2,3 giây); trạng thái Mamba cố định 0,45 MB. Transformer còn không dùng được ngữ cảnh dài hơn L (mục 4.6.2), nên trên thiết bị phải cắt ngữ cảnh và vẫn chậm hơn Mamba 5,7 lần ở T = 1.024.
 
 **Đối chiếu với kỳ vọng ban đầu** (Mô tả bài toán mục 7):
 

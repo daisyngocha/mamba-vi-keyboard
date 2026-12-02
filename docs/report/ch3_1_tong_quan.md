@@ -27,7 +27,7 @@ configs/*.yaml ──► train.py ──► checkpoint ──► evaluate/ ─�
 | Dữ liệu | `data/prepare.py`, `data/loader.py` | Tải, lọc, chuẩn hóa NFC, chia tập theo bài, xây từ vựng 275 ký tự, mã hóa thành file nhị phân; `get_batch` lấy cửa sổ ngẫu nhiên tái lập được theo (seed, bước) | 3.2 |
 | Mô hình | `models/base.py`, `mamba_lm.py`, `transformer_lm.py` | Phần dùng chung (embedding, chuẩn hóa cuối, lớp đầu ra gắn trọng số với embedding) và hai lõi; giao diện `forward`, `prefill`, `step` giống nhau | 3.3–3.5 |
 | Huấn luyện | `train.py`, `configs/` | Vòng lặp dùng chung: AdamW, lịch learning rate cosine, fp16, lưu và chạy tiếp checkpoint khi Kaggle ngắt phiên, log CSV | 3.5, 4.1 |
-| Đo hiệu năng | `bench.py`, `evaluate/latency.py` | Tốc độ và bộ nhớ khi huấn luyện theo L (RQ2); độ trễ mỗi phím và trạng thái khi gợi ý theo T (RQ3) | 4.4, 4.5 |
+| Đo hiệu năng | `bench.py`, `evaluate/latency.py` | Tốc độ và bộ nhớ khi huấn luyện theo L (Câu hỏi 2); độ trễ mỗi phím và trạng thái khi gợi ý theo T (Câu hỏi 3) | 4.4, 4.5 |
 | Gợi ý, đánh giá | `evaluate/suggest.py`, `bpc.py`, `ksr.py`, `errors.py`, `compare_windows.py` | Beam search top-3; BPC test; Top-k, KSR; phân loại lỗi; so từng cửa sổ | 3.6, 4.2–4.8 |
 | Demo | `demo/live.py`, `demo/app.py` | Bàn phím chạy hai mô hình song song trên CPU | 3.7, 4.9 |
 | Tổng hợp | `notebooks/figures.ipynb` (sinh bởi `scripts/build_figures_nb.py`) | Mọi bảng và hình của Chương 4 sinh tự động từ `logs/`, không nhập số tay | Chương 4 |

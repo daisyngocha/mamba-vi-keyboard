@@ -12,18 +12,18 @@ cells.append(md("""# figures — bảng và biểu đồ từ log huấn luyện
 | # | Nội dung | Phục vụ | File ra (`figures/`) |
 |---|---|---|---|
 | Bảng 1 | Kiểm tra sức khỏe từng lượt (mục D tài liệu hướng dẫn) + số liệu điền Sheet | TN review PR log | `runs_summary.csv`, `runs_summary.md` |
-| Hình 1 | Đường val BPC theo bước, mỗi L một khung, Mamba vs Transformer (nhiều seed: trung bình + dải min–max) | RQ1 sơ bộ, kiểm tra hội tụ (Q10) | `fig1_val_bpc_by_L.png` |
-| Hình 2 | Val BPC tốt nhất theo L | RQ1 sơ bộ | `fig2_best_val_bpc_vs_L.png` |
-| Hình 3 | Tốc độ huấn luyện và bộ nhớ đỉnh theo L (bench.py, T4) | RQ2 | `fig3_train_speed_mem_vs_L.png` |
-| Bảng 2 | Tốc độ bench + thời gian huấn luyện thực tế theo L | RQ2 | `rq2_table.md` |
+| Hình 1 | Đường val BPC theo bước, mỗi L một khung, Mamba vs Transformer (nhiều seed: trung bình + dải min–max) | Câu hỏi 1 sơ bộ, kiểm tra hội tụ (Q10) | `fig1_val_bpc_by_L.png` |
+| Hình 2 | Val BPC tốt nhất theo L | Câu hỏi 1 sơ bộ | `fig2_best_val_bpc_vs_L.png` |
+| Hình 3 | Tốc độ huấn luyện và bộ nhớ đỉnh theo L (bench.py, T4) | Câu hỏi 2 | `fig3_train_speed_mem_vs_L.png` |
+| Bảng 2 | Tốc độ bench + thời gian huấn luyện thực tế theo L | Câu hỏi 2 | `rq2_table.md` |
 | Bảng 4 | Phân loại lỗi Top-1 sai: dấu thanh, dấu chữ, viết hoa, chữ gốc (`evaluate/errors.py`, eval_spec mục 6) | Lỗi đặc thù tiếng Việt | `errors_table.md` |
-| Hình 4, Bảng 5 | Độ trễ 1 phím gõ (step + gợi ý) và kích thước trạng thái theo độ dài văn bản đã gõ T (`evaluate/latency.py`) | RQ3 | `fig4_latency_vs_T.png`, `rq3_table.md` |
-| Bảng 5b | Tóm tắt RQ3: ms/phím của 2 model trên T4 và CPU 1 luồng, tỉ lệ Transformer / Mamba | RQ3 | `rq3_summary.md` |
+| Hình 4, Bảng 5 | Độ trễ 1 phím gõ (step + gợi ý) và kích thước trạng thái theo độ dài văn bản đã gõ T (`evaluate/latency.py`) | Câu hỏi 3 | `fig4_latency_vs_T.png`, `rq3_table.md` |
+| Bảng 5b | Tóm tắt Câu hỏi 3: ms/phím của 2 model trên T4 và CPU 1 luồng, tỉ lệ Transformer / Mamba | Câu hỏi 3 | `rq3_summary.md` |
 | Hình 5, Bảng 6 | Ngoại suy độ dài: BPC test và Top-3 khi ngữ cảnh lúc gợi ý dài hơn L lúc huấn luyện (`evaluate.ksr --l_ctx`) | Khám phá (Mô tả bài toán 4.3) | `fig5_extrapolation.png`, `extrapolation_table.md` |
 | Hình 6, Bảng 7 | Δ BPC từng cửa sổ test theo mức lặp copy8 (`evaluate/compare_windows.py`) | Khám phá: vì sao Transformer thắng | `fig6_delta_bpc_by_copy8.png`, `copy8_table.md` |
 | Bảng 8 | Độ nhạy ngân sách huấn luyện: cặp L256 s0 ở 200M vs 400M ký tự, áp quy tắc kết luận Q16 | Khám phá, câu hỏi "Mamba chưa học đủ?" | `budget_table.md` |
-| Hình 7 | RQ1 trên tập kiểm tra: BPC test, Top-3, KSR theo L (cùng số Bảng 3) | RQ1, dùng cho slide | `fig7_rq1_test_by_L.png` |
-| Bảng 3 | BPC toàn bộ test, Top-1/Top-3 (mode a, b, gộp) và KSR từ `logs/<run>_eval.json`, so ghép cặp Mamba vs Transformer (t ghép cặp, McNemar) | RQ1 | `rq1_suggest_table.md` |
+| Hình 7 | Câu hỏi 1 trên tập kiểm tra: BPC test, Top-3, KSR theo L (cùng số Bảng 3) | Câu hỏi 1, dùng cho slide | `fig7_rq1_test_by_L.png` |
+| Bảng 3 | BPC toàn bộ test, Top-1/Top-3 (mode a, b, gộp) và KSR từ `logs/<run>_eval.json`, so ghép cặp Mamba vs Transformer (t ghép cặp, McNemar) | Câu hỏi 1 | `rq1_suggest_table.md` |
 
 **Cách chạy:** mở từ thư mục gốc repo (hoặc `notebooks/`), Run All. Trên Kaggle: clone repo như cell 2 của `train_run.ipynb` rồi chạy notebook này (không cần GPU). Có log mới merge vào `logs/` thì chạy lại là hình tự cập nhật.
 
@@ -191,7 +191,7 @@ plt.show()"""))
 
 cells.append(md("""## Hình 2 — Val BPC tốt nhất theo L
 
-Điểm là trung bình các seed, vạch dọc là min–max (chỉ có ở L = 1.024). Mới là `val_bpc` trên 20 batch — sơ bộ cho RQ1, chưa phải BPC test."""))
+Điểm là trung bình các seed, vạch dọc là min–max (chỉ có ở L = 1.024). Mới là `val_bpc` trên 20 batch — sơ bộ cho Câu hỏi 1, chưa phải BPC test."""))
 
 cells.append(code("""agg = (runs.groupby(["model", "L"]).best_val_bpc.agg(["mean", "min", "max", "count"]).reset_index())
 fig, ax = plt.subplots(figsize=(6.5, 4))
@@ -219,7 +219,7 @@ fig.tight_layout()
 fig.savefig(OUT / "fig2_best_val_bpc_vs_L.png", bbox_inches="tight")
 plt.show()"""))
 
-cells.append(md("""## Hình 3 — RQ2: tốc độ huấn luyện và bộ nhớ đỉnh theo L
+cells.append(md("""## Hình 3 — Câu hỏi 2: tốc độ huấn luyện và bộ nhớ đỉnh theo L
 
 Từ `bench.py` (tuần 1, T4, fp16, 32.768 ký tự/bước, token ngẫu nhiên): điểm là trung vị các lần chạy, vạch dọc là min–max. L = 8.192 và 16.384 là phần khám phá vượt thiết kế. Hai đại lượng khác đơn vị nên vẽ hai khung riêng."""))
 
@@ -248,12 +248,12 @@ a2.set_ylabel("Bộ nhớ GPU đỉnh (GB)")
 a2.set_ylim(0, 4)
 a2.yaxis.set_major_formatter(COMMA)
 a2.set_title("Bộ nhớ đỉnh khi huấn luyện", loc="left")
-fig.suptitle("RQ2 — bench.py, Tesla T4, fp16, 32.768 ký tự/bước", x=0.01, ha="left", fontsize=12)
+fig.suptitle("Câu hỏi 2 — bench.py, Tesla T4, fp16, 32.768 ký tự/bước", x=0.01, ha="left", fontsize=12)
 fig.tight_layout()
 fig.savefig(OUT / "fig3_train_speed_mem_vs_L.png", bbox_inches="tight")
 plt.show()"""))
 
-cells.append(md("## Bảng 2 — RQ2: tốc độ bench và thời gian huấn luyện thực tế theo L"))
+cells.append(md("## Bảng 2 — Câu hỏi 2: tốc độ bench và thời gian huấn luyện thực tế theo L"))
 
 cells.append(code("""wide = bench_med.pivot(index="seq_len", columns="model", values=["chars_per_sec", "peak_mem_mb"])
 t = pd.DataFrame({
@@ -271,7 +271,7 @@ t["Giờ GPU thực tế T / M"] = [
 display(Markdown(t.to_markdown(index=False, disable_numparse=True)))
 print("Giờ GPU thực tế = train_time_s trong *_summary.json (trung bình các seed); '–' = chưa có lượt.")"""))
 
-cells.append(md("""## Bảng 3 — RQ1: BPC test, độ chính xác gợi ý (Top-k) và KSR
+cells.append(md("""## Bảng 3 — Câu hỏi 1: BPC test, độ chính xác gợi ý (Top-k) và KSR
 
 Từ `logs/<run>_eval.json` (`evaluate/ksr.py`, fp16, T4). **BPC test**: toàn bộ `test.bin`, cửa sổ không chồng dài L (thấp hơn là tốt hơn). **Δ** = Transformer − Mamba cùng L, seed. **p BPC**: kiểm định t ghép cặp trên các khối ≈ 10k ký tự liền nhau của test (cùng khối cho 2 model; không dùng từng cửa sổ vì cửa sổ kề nhau cùng bài viết, không độc lập); **p Top-1 / p Top-3 (McNemar)**: kiểm định ghép cặp chính xác trên 2.000 vị trí của `typing_sim` (từ `logs/<run>_suggest.jsonl`); **p KSR**: t ghép cặp trên KSR của 50 đoạn mô phỏng gõ (`per_passage`, cùng đoạn cho 2 model). p lớn nghĩa là chênh lệch không có ý nghĩa thống kê."""))
 
@@ -387,7 +387,7 @@ else:
     (OUT / "errors_table.md").write_text(t4.to_markdown(index=False, disable_numparse=True), encoding="utf-8")
     display(Markdown(t4.to_markdown(index=False, disable_numparse=True)))"""))
 
-cells.append(md("""## Hình 4, Bảng 5 — RQ3: độ trễ khi gõ và bộ nhớ theo độ dài văn bản đã gõ T
+cells.append(md("""## Hình 4, Bảng 5 — Câu hỏi 3: độ trễ khi gõ và bộ nhớ theo độ dài văn bản đã gõ T
 
 Từ `logs/latency/<run>_<thiết bị>[_run<k>].csv` (`evaluate/latency.py`, eval_spec mục 5): nạp trước T ký tự test, rồi đo 50 phím liên tiếp, mỗi phím = `step` + gợi ý (beam 5). Trung vị; batch 1. Một thiết bị đo nhiều lần (`_run1`, `_run2`) thì lấy trung bình các lần, cột **Lệch** = (lớn nhất − nhỏ nhất) / trung bình của ms/phím. **State** = trạng thái Mamba / KV cache Transformer của 1 chuỗi sau khi nạp T ký tự. **Model MB** tính theo độ chính xác lúc đo (fp16 trên T4, fp32 trên CPU). T > L lúc huấn luyện chỉ dùng để đo tốc độ, bộ nhớ; chất lượng gợi ý khi đó xem Hình 5."""))
 
@@ -460,7 +460,7 @@ else:
         a2.yaxis.set_major_formatter(COMMA)
         a2.set_title("Kích thước trạng thái (KV cache / SSM state)", loc="left")
         a2.legend()
-        fig.suptitle("RQ3 — " + dev_title(dev, g), x=0.01, ha="left", fontsize=12)
+        fig.suptitle("Câu hỏi 3 — " + dev_title(dev, g), x=0.01, ha="left", fontsize=12)
         fig.tight_layout()
         tag = "".join(c for c in str(dev).lower().replace("tesla ", "") if c.isalnum())
         fig.savefig(OUT / ("fig4_latency_vs_T.png" if str(dev).lower().startswith("tesla") else f"fig4_latency_vs_T_{tag}.png"),
@@ -481,12 +481,12 @@ else:
     (OUT / "rq3_table.md").write_text(fmt.to_markdown(index=False, disable_numparse=True), encoding="utf-8")
     display(Markdown(fmt.to_markdown(index=False, disable_numparse=True)))"""))
 
-cells.append(md("""## Bảng 5b — Tóm tắt RQ3: ms/phím theo thiết bị, tỉ lệ Transformer / Mamba
+cells.append(md("""## Bảng 5b — Tóm tắt Câu hỏi 3: ms/phím theo thiết bị, tỉ lệ Transformer / Mamba
 
 Cặp lượt cùng L lúc huấn luyện, mỗi thiết bị một cặp cột. Tỉ lệ > 1: Mamba nhanh hơn."""))
 
 cells.append(code("""if raw.empty:
-    print("Chưa có số đo RQ3")
+    print("Chưa có số đo cho Câu hỏi 3")
 else:
     parts = []
     for (dev, L), g in lat.groupby(["device", "train_L"]):
@@ -649,7 +649,7 @@ else:
 
 cells.append(md("""## Bảng 8 — Độ nhạy theo ngân sách huấn luyện: L = 256, seed 0, 200 triệu vs 400 triệu ký tự (Q16)
 
-Cặp lượt `<model>_L256_s0` (200M) và `<model>_L256_s0_c400` (400M, cùng cấu hình, lịch lr kéo theo số bước). Chỉ số như Bảng 3. **Giảm BPC** = BPC test 200M − 400M của từng model. **Quy tắc kết luận đặt trước khi có số** (`docs/decisions.md` Q16): Mamba giảm nhiều hơn Transformer từ 0,02 bit trở lên → Mamba hưởng lợi từ ngân sách nhiều hơn (khoảng cách ở L ≥ 1.024 có thể thu hẹp khi huấn luyện lâu hơn); dưới mức đó → RQ1 không nhạy ngân sách. Dòng Δ: so ghép cặp Transformer − Mamba ở cùng ngân sách, kiểm định như Bảng 3. Lượt 400M chưa có log thì bỏ qua."""))
+Cặp lượt `<model>_L256_s0` (200M) và `<model>_L256_s0_c400` (400M, cùng cấu hình, lịch lr kéo theo số bước). Chỉ số như Bảng 3. **Giảm BPC** = BPC test 200M − 400M của từng model. **Quy tắc kết luận đặt trước khi có số** (`docs/decisions.md` Q16): Mamba giảm nhiều hơn Transformer từ 0,02 bit trở lên → Mamba hưởng lợi từ ngân sách nhiều hơn (khoảng cách ở L ≥ 1.024 có thể thu hẹp khi huấn luyện lâu hơn); dưới mức đó → Câu hỏi 1 không nhạy ngân sách. Dòng Δ: so ghép cặp Transformer − Mamba ở cùng ngân sách, kiểm định như Bảng 3. Lượt 400M chưa có log thì bỏ qua."""))
 
 cells.append(code("""BUDGETS = [("200M", ""), ("400M", "_c400")]
 Q16_THRESHOLD = 0.02
@@ -730,7 +730,7 @@ else:
     (OUT / "budget_table.md").write_text(md8, encoding="utf-8")
     display(Markdown(md8))"""))
 
-cells.append(md("""## Hình 7 — RQ1 trên tập kiểm tra: BPC test, Top-3 và KSR theo L
+cells.append(md("""## Hình 7 — Câu hỏi 1 trên tập kiểm tra: BPC test, Top-3 và KSR theo L
 
 Cùng số với Bảng 3 (chỉ 10 lượt chính, 200M ký tự). Điểm = trung bình các seed, vạch dọc = min–max (chỉ có ở L = 1.024, 3 seed). BPC ở các L khác nhau không cùng điều kiện ngữ cảnh (eval_spec mục 1) — chỉ so 2 model cùng L."""))
 
@@ -772,7 +772,7 @@ else:
         ax.yaxis.set_major_formatter(COMMA)
     axes[0].legend(loc="lower left")
     axes[1].text(0.99, 0.02, "trục y không bắt đầu từ 0", transform=axes[1].transAxes, ha="right", fontsize=8, color="#777777")
-    fig.suptitle("RQ1 — L = 256: ngang nhau; L ≥ 1.024: Transformer chính xác hơn (tập kiểm tra)",
+    fig.suptitle("Câu hỏi 1 — L = 256: ngang nhau; L ≥ 1.024: Transformer chính xác hơn (tập kiểm tra)",
                  x=0.01, ha="left", fontsize=12)
     fig.tight_layout()
     fig.savefig(OUT / "fig7_rq1_test_by_L.png", bbox_inches="tight")

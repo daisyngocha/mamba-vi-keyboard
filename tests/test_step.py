@@ -52,7 +52,7 @@ def test_prefill_then_step(name):
 
 @pytest.mark.parametrize("name", NAMES)
 def test_state_nbytes(name):
-    """In kích thước trạng thái theo độ dài đã nạp (RQ3): Mamba kỳ vọng không đổi, Transformer tăng tuyến tính."""
+    """In kích thước trạng thái theo độ dài đã nạp (Câu hỏi 3): Mamba kỳ vọng không đổi, Transformer tăng tuyến tính."""
     model = _build_eval(name)
     sizes = {}
     with torch.no_grad():
